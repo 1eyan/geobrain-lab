@@ -28,7 +28,50 @@ jobs:
       - run: npm ci
       - run: npm run build:demo
       - uses: actions/upload-artifact@v4
+        id: bundle
         with:
           name: demo-${{ github.sha }}
           path: dist/
           retention-days: 14
+  publish:
+    needs: review
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-demo
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: demo-${{ github.sha }}
+          path: dist
+      - name: Publish only validated static files to demo-dist
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s dist/zh/index.html && test -s dist/en/index.html || exit 1
+          test ! -e dist/CNAME
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          parents=()
+          if git ls-remote --exit-code origin refs/heads/demo-dist > /dev/null; then
+            git fetch origin refs/heads/demo-dist
+            parents=(-p "$(git rev-parse FETCH_HEAD)")
+          fi
+          export GIT_INDEX_FILE="$RUNNER_TEMP/demo.index"
+          git --work-tree="$PWD/dist" add -f --all
+          message() {
+            printf 'build(demo): publish %.12s\n\nServe the validated preview independently of production.\n\nAgent-Task: Auto-deploy demo pushes\nAgent-Model: GPT-6\nAgent-Decision: Pin files to one immutable build\nAgent-Limitation: Upstream caches may delay visibility\n' "$GITHUB_SHA"
+          }
+          build=$(message | git commit-tree "$(git write-tree)" "${parents[@]}")
+          printf '{"source":"%s","build":"%s"}\n' "$GITHUB_SHA" "$build" > dist/demo-version.json
+          git --work-tree="$PWD/dist" add -f demo-version.json
+          release=$(message | git commit-tree "$(git write-tree)" -p "$build")
+          if [[ "$(git ls-remote origin refs/heads/demo | cut -f1)" != "$GITHUB_SHA" ]]; then
+            echo "Superseded by a newer push"
+            exit 0
+          fi
+          git push origin "$release:refs/heads/demo-dist"
+          echo "Published $GITHUB_SHA as $build" >> "$GITHUB_STEP_SUMMARY"
