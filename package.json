@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
+    "build:demo": "node scripts/build-demo.mjs",
+    "changes": "git log --oneline origin/main..HEAD && git diff --stat origin/main...HEAD",
     "build": "astro check && astro build && node scripts/validate-dist.mjs",
     "preview": "astro preview",
     "check": "astro check",

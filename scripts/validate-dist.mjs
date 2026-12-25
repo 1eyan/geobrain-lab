@@ -35,7 +35,7 @@ for (const file of htmlFiles) {
   if (/(?:href|src)="\/geobrain-lab(?:\/|")/.test(html)) {
     throw new Error(`Legacy GitHub Pages base path found in ${file}`);
   }
-  if (!html.includes('https://hitgeo.top/')) {
+  if (!html.includes(new URL('/', process.env.SITE_URL ?? 'https://hitgeo.top').href)) {
     throw new Error(`Custom domain metadata missing in ${file}`);
   }
 }
