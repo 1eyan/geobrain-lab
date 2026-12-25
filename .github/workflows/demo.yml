@@ -28,7 +28,6 @@ jobs:
       - run: npm ci
       - run: npm run build:demo
       - uses: actions/upload-artifact@v4
-        id: bundle
         with:
           name: demo-${{ github.sha }}
           path: dist/
@@ -75,3 +74,20 @@ jobs:
           fi
           git push origin "$release:refs/heads/demo-dist"
           echo "Published $GITHUB_SHA as $build" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify anonymous preview after cache refresh
+        timeout-minutes: 8
+        run: |
+          site=https://geobrain-lab-demo.mossy-ox-7319.chatgpt.site
+          for attempt in {1..25}; do
+            [[ "$(git ls-remote origin refs/heads/demo | cut -f1)" == "$GITHUB_SHA" ]] || exit 0
+            if curl -fsS --max-time 10 "$site/demo-version.json" | jq -e --arg sha "$GITHUB_SHA" '.source == $sha' >/dev/null; then
+              if curl -fsS --max-time 10 -D - -o /dev/null "$site/en/" | grep -iq "^x-demo-commit: $GITHUB_SHA" &&
+                 curl -fsS --max-time 10 -D - -o /dev/null "$site/zh/" | grep -iq "^x-demo-commit: $GITHUB_SHA"; then
+                echo "Verified [English]($site/en/) and [中文]($site/zh/) at $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+            fi
+            sleep 15
+          done
+          echo "::error::Preview did not serve the expected commit in time"
+          exit 1
