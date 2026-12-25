@@ -92,7 +92,7 @@ const date = (value: Date) => new Intl.DateTimeFormat(lang === 'zh' ? 'zh-CN' : 
         </div>
         <div class="project-actions">
           <a class="button button-primary" href={pathFor(lang, 'projects')}>{t.common.learnMore}<span>→</span></a>
-          <a class="button button-ghost" href={seismicBench.siteUrl} target="_blank" rel="noopener noreferrer">{t.common.visitProject}<span>↗</span></a>
+          <a class="button button-ghost" href={seismicBench.siteUrl} target="_blank" rel="noopener noreferrer">{lang === 'zh' ? '访问 SPBench' : 'Visit SPBench'}<span>↗</span></a>
         </div>
         <p class="verified-note">{t.common.verified} {seismicBench.verifiedOn} · Source: project repository</p>
       </div>
