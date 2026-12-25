@@ -1,0 +1,271 @@
+<!DOCTYPE html><html lang="en"> <head><meta name="robots" content="noindex,nofollow"><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.2.9"><meta name="description" content="GeoBrain connects artificial intelligence, applied mathematics and exploration geophysics across seismic processing, inversion, AI algorithms, foundation models and geophysical agents."><meta name="theme-color" content="#040c18"><link rel="icon" type="image/jpeg" href="/geobrain-logo.jpg"><link rel="canonical" href="https://geobrain-lab-demo.mossy-ox-7319.chatgpt.site/en/"><link rel="alternate" hreflang="zh-CN" href="https://geobrain-lab-demo.mossy-ox-7319.chatgpt.site/zh/"><link rel="alternate" hreflang="x-default" href="https://geobrain-lab-demo.mossy-ox-7319.chatgpt.site/zh/"><meta property="og:type" content="website"><meta property="og:site_name" content="GeoBrain Research Group"><meta property="og:title" content="GeoBrain Research Group · Artificial Intelligence × Exploration Geophysics"><meta property="og:description" content="GeoBrain connects artificial intelligence, applied mathematics and exploration geophysics across seismic processing, inversion, AI algorithms, foundation models and geophysical agents."><meta property="og:url" content="https://geobrain-lab-demo.mossy-ox-7319.chatgpt.site/en/"><meta property="og:image" content="https://geobrain-lab-demo.mossy-ox-7319.chatgpt.site/geobrain-logo.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="GeoBrain Research Group · Artificial Intelligence × Exploration Geophysics"><meta name="twitter:description" content="GeoBrain connects artificial intelligence, applied mathematics and exploration geophysics across seismic processing, inversion, AI algorithms, foundation models and geophysical agents."><meta name="twitter:image" content="https://geobrain-lab-demo.mossy-ox-7319.chatgpt.site/geobrain-logo.jpg"><title>GeoBrain Research Group · Artificial Intelligence × Exploration Geophysics</title><link rel="stylesheet" href="/_astro/index.DlyaK2IH.css"><link rel="stylesheet" href="/_astro/BaseLayout.3LyKZGO7.css"></head> <body> <a class="skip-link" href="#main-content">Skip to main content</a> <header class="site-header"> <div class="shell header-inner"> <a class="brand" href="/en/" aria-label="GeoBrain Home"> <img class="brand-logo" src="/geobrain-logo.jpg" alt="" width="50" height="50"> <span class="brand-copy"><strong>GeoBrain</strong><small>Artificial Intelligence × Exploration Geophysics</small></span> </a> <nav class="desktop-nav" aria-label="Primary navigation"> <a href="/en/" aria-current="page">Home</a><a href="/en/guide/">Starter Guide</a><a href="/en/research/">Research</a><a href="/en/people/">People</a><a href="/en/publications/">Publications</a><a href="/en/projects/">Projects</a><a href="/en/news/">News</a> </nav> <a class="language-switch" href="/zh/" hreflang="zh" aria-label="切换到中文"> <span>中文</span><span aria-hidden="true">↗</span> </a> <details class="mobile-menu"> <summary aria-label="Open navigation"><span></span><span></span></summary> <div class="mobile-panel"> <a href="/en/">Home</a><a href="/en/guide/">Starter Guide</a><a href="/en/research/">Research</a><a href="/en/people/">People</a><a href="/en/publications/">Publications</a><a href="/en/projects/">Projects</a><a href="/en/news/">News</a> <a href="/zh/" hreflang="zh">中文</a> </div> </details> </div> </header> <main id="main-content"> <section class="hero"> <div class="particle-logo" data-particle-logo data-logo-src="/geobrain-logo.jpg" aria-hidden="true" data-astro-cid-ciwq5ph3> <canvas aria-hidden="true" data-astro-cid-ciwq5ph3></canvas> <img class="particle-logo-fallback" src="/geobrain-logo.jpg" alt="" width="1254" height="1254" data-astro-cid-ciwq5ph3> <div class="particle-noise" aria-hidden="true" data-astro-cid-ciwq5ph3></div> <div class="particle-wordmark" aria-hidden="true" data-astro-cid-ciwq5ph3> <div class="wordmark-layer wordmark-dust" data-astro-cid-ciwq5ph3> <strong data-astro-cid-ciwq5ph3>Geo<span data-astro-cid-ciwq5ph3>Brain</span></strong> <small data-astro-cid-ciwq5ph3>AI FOR GEOPHYSICS</small> </div> <div class="wordmark-layer wordmark-clear" data-astro-cid-ciwq5ph3> <strong data-astro-cid-ciwq5ph3>Geo<span data-astro-cid-ciwq5ph3>Brain</span></strong> <small data-astro-cid-ciwq5ph3>AI FOR GEOPHYSICS</small> </div> </div> </div> <script>
+  (() => {
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const hoverQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+    document.querySelectorAll('[data-particle-logo]').forEach((root) => {
+      if (root.dataset.particleReady === 'true') return;
+      root.dataset.particleReady = 'true';
+
+      const canvas = root.querySelector('canvas');
+      const ctx = canvas?.getContext('2d');
+      const source = root.dataset.logoSrc;
+      const interactionSurface = root.closest('.hero') || root;
+      if (!canvas || !ctx || !source) return;
+
+      const particles = [];
+      const pointer = { x: 0, y: 0, active: false };
+      let width = 0;
+      let height = 0;
+      let frame = 0;
+      let start = performance.now();
+      let visible = true;
+      let touchFadeTimer = 0;
+      let wordmarkTarget = hoverQuery.matches ? .015 : .12;
+      let wordmarkCurrent = wordmarkTarget;
+
+      const resize = () => {
+        const box = root.getBoundingClientRect();
+        width = Math.max(1, box.width);
+        height = Math.max(1, box.height);
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+
+      const position = (particle) => {
+        const compact = width < 760;
+        const size = compact
+          ? Math.min(width * 1.18, height * .78, 620)
+          : Math.min(Math.max(width * 1.2, height * 1.38), 2040);
+        const centerX = compact ? width * .55 : width * .62;
+        const centerY = compact ? height * .67 : height * .55;
+        return {
+          x: centerX - size / 2 + particle.u * size,
+          y: centerY - size / 2 + particle.v * size,
+          size,
+        };
+      };
+
+      const renderedRadius = (targetSize, particle) =>
+        Math.min(2.15, Math.max(.78, targetSize / 600)) * particle.radius;
+
+      const particleReveal = (x, y) => {
+        const base = hoverQuery.matches ? .012 : .1;
+        if (!pointer.active) return base;
+        const distance = Math.hypot(x - pointer.x, y - pointer.y);
+        const radius = width < 760 ? 240 : Math.min(520, width * .36);
+        const linear = Math.max(0, 1 - distance / radius);
+        const eased = linear * linear * (3 - 2 * linear);
+        return Math.min(1, base + eased * .988);
+      };
+
+      const updateWordmarkReveal = () => {
+        const compact = width < 760;
+        const centerX = width * (compact ? .55 : .62);
+        const centerY = height * (compact ? .8 : .78);
+        const radius = compact ? 225 : Math.min(420, width * .32);
+        const base = hoverQuery.matches ? .015 : .12;
+        const distance = pointer.active ? Math.hypot(pointer.x - centerX, pointer.y - centerY) : radius;
+        const linear = pointer.active ? Math.max(0, 1 - distance / radius) : 0;
+        const reveal = Math.min(1, base + linear * linear * (3 - 2 * linear));
+        wordmarkTarget = reveal;
+      };
+
+      const animateWordmark = () => {
+        if (motionQuery.matches) {
+          wordmarkCurrent = wordmarkTarget;
+        } else {
+          const speed = wordmarkTarget > wordmarkCurrent ? .028 : .052;
+          wordmarkCurrent += (wordmarkTarget - wordmarkCurrent) * speed;
+        }
+        const clear = Math.max(0, Math.min(1, (wordmarkCurrent - .24) / .76));
+        const dust = Math.min(1, wordmarkCurrent * 2.8) * (1 - clear * .68);
+        root.style.setProperty('--wordmark-dust-opacity', dust.toFixed(3));
+        root.style.setProperty('--wordmark-clear-opacity', clear.toFixed(3));
+        root.style.setProperty('--wordmark-clear-blur', `${((1 - clear) * 8).toFixed(2)}px`);
+        root.style.setProperty('--wordmark-lift', `${((1 - wordmarkCurrent) * 8).toFixed(2)}px`);
+      };
+
+      const drawStatic = () => {
+        ctx.clearRect(0, 0, width, height);
+        particles.forEach((particle) => {
+          const target = position(particle);
+          ctx.globalAlpha = Math.min(1, particle.alpha * particleReveal(target.x, target.y) * 1.32);
+          ctx.fillStyle = particle.color;
+          ctx.beginPath();
+          ctx.arc(target.x, target.y, Math.max(.65, renderedRadius(target.size, particle)), 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+      };
+
+      const animate = (now) => {
+        if (!visible) {
+          frame = requestAnimationFrame(animate);
+          return;
+        }
+
+        animateWordmark();
+        const reduced = motionQuery.matches;
+        if (reduced) {
+          drawStatic();
+          frame = requestAnimationFrame(animate);
+          return;
+        }
+
+        const elapsed = Math.min(1, (now - start) / 1700);
+        const assemble = 1 - Math.pow(1 - elapsed, 4);
+        ctx.clearRect(0, 0, width, height);
+        ctx.globalCompositeOperation = 'source-over';
+
+        particles.forEach((particle, index) => {
+          const target = position(particle);
+          const drift = Math.sin(now * .00072 + particle.phase) * 1.25;
+          let tx = target.x + drift;
+          let ty = target.y + Math.cos(now * .0006 + particle.phase) * 1.05;
+          const reveal = particleReveal(target.x, target.y);
+
+          if (pointer.active) {
+            const dx = target.x - pointer.x;
+            const dy = target.y - pointer.y;
+            const distance = Math.hypot(dx, dy) || 1;
+            const radius = Math.min(220, width * .28);
+            if (distance < radius) {
+              const force = Math.pow(1 - distance / radius, 2) * 14;
+              tx += dx / distance * force;
+              ty += dy / distance * force;
+            }
+          }
+
+          if (elapsed < 1) {
+            tx = particle.sx + (tx - particle.sx) * assemble;
+            ty = particle.sy + (ty - particle.sy) * assemble;
+          }
+
+          particle.vx += (tx - particle.x) * .052;
+          particle.vy += (ty - particle.y) * .052;
+          particle.vx *= .82;
+          particle.vy *= .82;
+          particle.x += particle.vx;
+          particle.y += particle.vy;
+
+          const shimmer = .78 + Math.sin(now * .0012 + index * .19) * .18;
+          ctx.globalAlpha = Math.min(1, particle.alpha * shimmer * Math.min(1, elapsed * 1.6 + .08) * reveal * 1.32);
+          ctx.fillStyle = particle.color;
+          ctx.beginPath();
+          ctx.arc(particle.x, particle.y, Math.max(.6, renderedRadius(target.size, particle)), 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1;
+        frame = requestAnimationFrame(animate);
+      };
+
+      const burst = (x = width / 2, y = height / 2) => {
+        particles.forEach((particle) => {
+          const dx = particle.x - x;
+          const dy = particle.y - y;
+          const distance = Math.hypot(dx, dy) || 1;
+          const force = Math.max(0, 1 - distance / Math.max(width, height)) * (4 + Math.random() * 9);
+          particle.vx += dx / distance * force;
+          particle.vy += dy / distance * force;
+        });
+      };
+
+      const updatePointer = (event) => {
+        const box = root.getBoundingClientRect();
+        pointer.x = event.clientX - box.left;
+        pointer.y = event.clientY - box.top;
+        pointer.active = true;
+        updateWordmarkReveal();
+      };
+
+      interactionSurface.addEventListener('pointermove', updatePointer, { passive: true });
+      interactionSurface.addEventListener('pointerenter', updatePointer, { passive: true });
+      interactionSurface.addEventListener('pointerleave', () => {
+        pointer.active = false;
+        updateWordmarkReveal();
+      });
+      interactionSurface.addEventListener('pointerdown', (event) => {
+        updatePointer(event);
+        burst(pointer.x, pointer.y);
+        if (!hoverQuery.matches) {
+          window.clearTimeout(touchFadeTimer);
+          touchFadeTimer = window.setTimeout(() => {
+            pointer.active = false;
+            updateWordmarkReveal();
+          }, 1500);
+        }
+      }, { passive: true });
+
+      const image = new Image();
+      image.decoding = 'async';
+      image.addEventListener('load', () => {
+        const sampleSize = 282;
+        const sampler = document.createElement('canvas');
+        sampler.width = sampleSize;
+        sampler.height = sampleSize;
+        const sampleCtx = sampler.getContext('2d', { willReadFrequently: true });
+        if (!sampleCtx) return;
+        sampleCtx.drawImage(image, 0, 0, sampleSize, sampleSize);
+        const pixels = sampleCtx.getImageData(0, 0, sampleSize, sampleSize).data;
+
+        resize();
+        for (let y = 0; y < sampleSize; y += 3) {
+          for (let x = 0; x < sampleSize; x += 3) {
+            const offset = (y * sampleSize + x) * 4;
+            const r = pixels[offset];
+            const g = pixels[offset + 1];
+            const b = pixels[offset + 2];
+            const a = pixels[offset + 3] / 255;
+            const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+            const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+            if (a < .2 || (brightness > 239 && chroma < 15)) continue;
+
+            const u = x / sampleSize;
+            const v = y / sampleSize;
+            if (v > .635) continue;
+            const target = position({ u, v });
+            const angle = Math.random() * Math.PI * 2;
+            const scatter = 70 + Math.random() * Math.max(width, height) * .7;
+            const darkLift = Math.max(0, 155 - brightness) * .38;
+            const particleR = Math.min(255, r * 1.12 + 20 + darkLift * .6);
+            const particleG = Math.min(255, g * 1.14 + 24 + darkLift * .82);
+            const particleB = Math.min(255, b * 1.18 + 30 + darkLift);
+            particles.push({
+              u,
+              v,
+              x: target.x + Math.cos(angle) * scatter,
+              y: target.y + Math.sin(angle) * scatter,
+              sx: target.x + Math.cos(angle) * scatter,
+              sy: target.y + Math.sin(angle) * scatter,
+              vx: 0,
+              vy: 0,
+              radius: brightness < 110 ? 1.42 : 1.08,
+              alpha: Math.min(1, .78 + (255 - brightness) / 210),
+              color: `rgb(${particleR},${particleG},${particleB})`,
+              phase: Math.random() * Math.PI * 2,
+            });
+          }
+        }
+
+        root.classList.add('is-ready');
+        updateWordmarkReveal();
+        start = performance.now();
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(animate);
+      }, { once: true });
+      image.src = source;
+
+      const resizeObserver = new ResizeObserver(() => resize());
+      resizeObserver.observe(root);
+      const visibilityObserver = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }, { threshold: .02 });
+      visibilityObserver.observe(root);
+    });
+  })();
+</script> <div class="shell hero-grid"> <div class="hero-copy"> <p class="eyebrow">GeoBrain · PKU &amp; HIT</p> <h1 class="display">Making geophysics<em>more intelligent — and trustworthy.</em></h1> <p class="lede">We connect artificial intelligence, applied mathematics and exploration geophysics to build reproducible, interpretable and transferable methods for subsurface imaging and seismic processing.</p> <div class="hero-actions"> <a class="button button-primary" href="/en/research/">Research<span>→</span></a> <a class="button button-ghost" href="/en/projects/">SeismicBench<span>↗</span></a> </div> <div class="institution-strip" aria-label="Affiliated universities"> <a href="https://www.pku.edu.cn/" target="_blank" rel="noopener noreferrer"><img src="/pku-emblem.png" alt="Peking University emblem" width="44" height="44"><span>Peking University</span></a> <a href="https://www.hit.edu.cn/" target="_blank" rel="noopener noreferrer"><img src="/hit-emblem.png" alt="Harbin Institute of Technology emblem" width="44" height="44"><span>Harbin Institute of Technology</span></a> </div> <p class="hero-note"><span>Open benchmarks and reproducible research</span></p> </div> </div> </section> <section class="guide-band" aria-labelledby="starter-guide-title"> <div class="shell guide-band-inner"> <img src="/guides/geophysics-ai-onboarding-cover.png" alt="Cover of the Geophysics and Artificial Intelligence Starter Handbook" width="248" height="351"> <div class="guide-band-copy"> <p class="eyebrow">Start here · 新成员必读</p> <h2 id="starter-guide-title">Geophysics &amp; AI Starter Handbook</h2> <p>A 78-page onboarding path for new graduate and undergraduate members, covering geophysical tasks, AI methods, research tools and learning resources. This site always points to the latest uploaded edition.</p> <div class="hero-actions"> <a class="button button-primary" href="/en/guide/">Read the guide<span>→</span></a> <a class="button button-ghost" href="/en/guide/">Password access · 78 pages<span>→</span></a> </div> </div> <div class="guide-band-mark" aria-hidden="true">01</div> </div> </section> <div class="shell metric-strip" aria-label="SeismicBench at a glance"> <div class="metric"><strong>88</strong><span>Methods</span></div><div class="metric"><strong>44</strong><span>Benchmarks</span></div><div class="metric"><strong>368</strong><span>Papers</span></div><div class="metric"><strong>494</strong><span>Results</span></div> </div> <section class="section"> <div class="shell"> <div class="kicker-row"> <div><p class="eyebrow">Research map</p><h2 class="section-title">Five connected research paths</h2></div> <p class="lede">From raw seismic records to subsurface structures, foundation models and executable geophysical agents.</p> </div> <div class="research-grid"> <a class="research-card" href="/en/research/#processing"> <span class="index">01</span><span class="arrow" aria-hidden="true">↗</span> <h3>Seismic Data Processing</h3><p>We study the full chain from missing-trace reconstruction to first-arrival picking under irregular acquisition, random noise and coherent interference. Generative models, self-supervised learning, implicit representations and geometry-aware networks are combined with seismic structure, while SeismicBench records datasets, metrics and reproducible experiments.</p> </a><a class="research-card" href="/en/research/#inversion"> <span class="index">02</span><span class="arrow" aria-hidden="true">↗</span> <h3>Geophysical Inversion</h3><p>For velocity-model building, full-waveform inversion and multiphysics problems, wave equations, sensing priors and deep networks are placed in a common optimization framework. Work spans end-to-end inversion, physics-informed generative learning, neural implicit representations and parameter-efficient adaptation, with attention to missing low frequencies, initial-model dependence, 3D cost and uncertainty.</p> </a><a class="research-card" href="/en/research/#algorithms"> <span class="index">03</span><span class="arrow" aria-hidden="true">↗</span> <h3>Artificial Intelligence Algorithms</h3><p>We derive broadly useful AI methods from geophysical problems, including domain adaptation, noise-robust losses, personalized federated learning, generative modeling and efficient 3D vision. The goal is to explain why models transfer, when they fail and how they can be deployed reliably under limited data and compute.</p> </a><a class="research-card" href="/en/research/#foundation"> <span class="index">04</span><span class="arrow" aria-hidden="true">↗</span> <h3>Foundation Models for Geophysics</h3><p>We study scalable pretraining and cross-modal alignment across seismic, gravity, magnetic, electromagnetic and textual knowledge, building foundation models that adapt through prompts, lightweight decoders or low-rank updates. The program also covers data governance, physical consistency, generalization evaluation, trustworthiness and open benchmarks.</p> </a><a class="research-card" href="/en/research/#agent"> <span class="index">05</span><span class="arrow" aria-hidden="true">↗</span> <h3>Geophysical Agents</h3><p>We explore geophysical agents that use language models to plan experiments, call specialist software and organize evidence. The first public case exposes SPECFEM 2D, 3D Cartesian and 3D Globe workflows as MCP tools, supporting automated and human-in-the-loop execution from parameter generation and meshing to solving and visualization; future work extends this pattern to processing, imaging, inversion and interpretation.</p> </a> </div> </div> </section> <section class="section-tight"> <div class="shell project-feature"> <div class="project-visual"> <img class="project-logo" src="https://raw.githubusercontent.com/sixseven42/seismic-benchmark/main/public/logo.png" alt="SeismicBench" width="180" height="180" loading="lazy"> </div> <div class="project-feature-content"> <p class="eyebrow">Featured project</p> <h3>SeismicBench</h3> <p>A shared coordinate system for seismic processing research</p> <p>An open academic benchmark that brings seismic processing methods, datasets, papers and evaluation results together in a reproducible, traceable platform.</p> <div class="project-stats"> <div class="project-stat"><strong>88</strong><span>Methods</span></div><div class="project-stat"><strong>44</strong><span>Benchmarks</span></div><div class="project-stat"><strong>368</strong><span>Papers</span></div><div class="project-stat"><strong>494</strong><span>Results</span></div> </div> <div class="project-actions"> <a class="button button-primary" href="/en/projects/">Learn more<span>→</span></a> <a class="button button-ghost" href="https://sixseven42.github.io/seismic-benchmark/" target="_blank" rel="noopener noreferrer">Visit project<span>↗</span></a> </div> <p class="verified-note">Verified 2026-08-28 · Source: project repository</p> </div> </div> </section> <section class="section"> <div class="shell"> <div class="kicker-row"> <div><p class="eyebrow">Selected publications</p><h2 class="section-title">Recent and selected work</h2></div> <a class="text-link" href="/en/publications/">View all<span>→</span></a> </div> <div class="publication-list"><article class="publication-card compact" data-publication data-year="2026" data-type="journal" data-members="qi-liu,jianwei-ma" data-topics="processing,foundation"> <div class="publication-meta"> <span>2026</span> <span>Geophysics</span> <span class="status status-accepted">Accepted</span> </div> <h3><a href="https://www.geophy.pku.edu.cn/people/majianwei/" target="_blank" rel="noopener noreferrer">FAD: Foundation-Model Aided Deep Learning for Marine Seismic Interference Attenuation<span aria-hidden="true">↗</span></a></h3> <p class="publication-authors">Qi Liu · Hao Gui · Chen Zhao · Jianwei Ma</p>   <div class="publication-foot"> <div class="tag-list"> <span>Processing</span><span>Foundation models</span> </div> <div class="member-dots" aria-label="Team authors"> <span title="Qi Liu" style="--dot:#2E7D7A">刘</span><span title="Jianwei Ma" style="--dot:#D96C4A">马</span> </div> </div> </article><article class="publication-card compact" data-publication data-year="2026" data-type="journal" data-members="zhitong-cheng,yulong-ge,jianwei-ma" data-topics="algorithms,foundation"> <div class="publication-meta"> <span>2026</span> <span>IEEE Transactions on Pattern Analysis and Machine Intelligence</span> <span class="status status-accepted">Accepted</span> </div> <h3><a href="https://arxiv.org/abs/2508.18693" target="_blank" rel="noopener noreferrer">Feature-Space Planes Searcher: A Universal Domain Adaptation Framework for Interpretability and Computational Efficiency<span aria-hidden="true">↗</span></a></h3> <p class="publication-authors">Zhitong Cheng · Yiran Jiang · Yulong Ge · Yufeng Li · Zhongheng Qin · Rongzhi Lin · Jianwei Ma</p>   <div class="publication-foot"> <div class="tag-list"> <span>AI algorithms</span><span>Foundation models</span> </div> <div class="member-dots" aria-label="Team authors"> <span title="Zhitong Cheng" style="--dot:#6876A8">成</span><span title="Yulong Ge" style="--dot:#7B6A9C">葛</span><span title="Jianwei Ma" style="--dot:#D96C4A">马</span> </div> </div> </article><article class="publication-card compact" data-publication data-year="2026" data-type="preprint" data-members="tianxiang-gao,jianwei-ma" data-topics="processing,algorithms"> <div class="publication-meta"> <span>2026</span> <span>Geophysics (submitted)</span> <span class="status status-submitted">Submitted</span> </div> <h3><a href="https://arxiv.org/abs/2608.25668" target="_blank" rel="noopener noreferrer">GeoFormer: Geometry-Aware Transformer and its application to 5D First-Arrival Picking<span aria-hidden="true">↗</span></a></h3> <p class="publication-authors">Tianxiang Gao · Jianwei Ma</p>   <div class="publication-foot"> <div class="tag-list"> <span>Processing</span><span>AI algorithms</span> </div> <div class="member-dots" aria-label="Team authors"> <span title="Tianxiang Gao" style="--dot:#BD7B2F">高</span><span title="Jianwei Ma" style="--dot:#D96C4A">马</span> </div> </div> </article><article class="publication-card compact" data-publication data-year="2026" data-type="preprint" data-members="peng-hu,jianwei-ma" data-topics="algorithms"> <div class="publication-meta"> <span>2026</span> <span>IEEE Transactions on Pattern Analysis and Machine Intelligence (submitted)</span> <span class="status status-submitted">Submitted</span> </div> <h3><a href="https://arxiv.org/abs/2607.16768" target="_blank" rel="noopener noreferrer">Robust Losses from Univariate Base Functions for Noisy-Label Learning<span aria-hidden="true">↗</span></a></h3> <p class="publication-authors">Peng Hu · Jianwei Ma</p>   <div class="publication-foot"> <div class="tag-list"> <span>AI algorithms</span> </div> <div class="member-dots" aria-label="Team authors"> <span title="Peng Hu" style="--dot:#8C5E8A">胡</span><span title="Jianwei Ma" style="--dot:#D96C4A">马</span> </div> </div> </article><article class="publication-card compact" data-publication data-year="2026" data-type="journal" data-members="jianwei-ma" data-topics="inversion,foundation"> <div class="publication-meta"> <span>2026</span> <span>Geophysical Prospecting</span> <span class="status status-published">Published</span> </div> <h3><a href="https://doi.org/10.1111/1365-2478.70134" target="_blank" rel="noopener noreferrer">Towards Foundation Model-Driven Geophysical Inversion by Low-Rank Adaptation and Attention Gates<span aria-hidden="true">↗</span></a></h3> <p class="publication-authors">Yaoguang Peng · Fangshu Yang · Jianwei Ma</p>   <div class="publication-foot"> <div class="tag-list"> <span>Inversion</span><span>Foundation models</span> </div> <div class="member-dots" aria-label="Team authors"> <span title="Jianwei Ma" style="--dot:#D96C4A">马</span> </div> </div> </article><article class="publication-card compact" data-publication data-year="2025" data-type="review" data-members="qi-liu,jianwei-ma" data-topics="foundation,agent"> <div class="publication-meta"> <span>2025</span> <span>Geophysics</span> <span class="status status-published">Published</span> </div> <h3><a href="https://doi.org/10.1190/geo2024-0916.1" target="_blank" rel="noopener noreferrer">Foundation Models for Exploration Geophysics<span aria-hidden="true">↗</span></a></h3> <p class="publication-authors">Qi Liu · Zenggui Chen · Jianwei Ma</p>   <div class="publication-foot"> <div class="tag-list"> <span>Foundation models</span><span>Geophysical agents</span> </div> <div class="member-dots" aria-label="Team authors"> <span title="Qi Liu" style="--dot:#2E7D7A">刘</span><span title="Jianwei Ma" style="--dot:#D96C4A">马</span> </div> </div> </article></div> </div> </section> <section class="section section-rule"> <div class="shell"> <div class="kicker-row"> <div><p class="eyebrow">Updates</p><h2 class="section-title">Latest news</h2></div> <a class="text-link" href="/en/news/">View all<span>→</span></a> </div> <div class="news-grid"> <article class="news-card"><time datetime="2026-08-28T00:00:00.000Z">28 Aug 2026</time><h3>Benchmark data re-verified</h3><p>Methods, benchmarks, papers and result records receive their August 2026 verification pass.</p><a class="text-link" href="/en/news/data-refresh-2026/">Learn more<span>→</span></a></article><article class="news-card"><time datetime="2026-05-28T00:00:00.000Z">28 May 2026</time><h3>SeismicBench v1.0 released</h3><p>The first public release goes live across five core seismic processing tasks.</p><a class="text-link" href="/en/news/seismicbench-v1/">Learn more<span>→</span></a></article><article class="news-card"><time datetime="2026-04-11T00:00:00.000Z">11 Apr 2026</time><h3>SeismicBench project launched</h3><p>The team begins building an open academic benchmark for seismic data processing.</p><a class="text-link" href="/en/news/seismicbench-launch/">Learn more<span>→</span></a></article> </div> </div> </section> <section class="section-tight"> <div class="shell contact-panel"> <div><p class="eyebrow">Academic contact</p><h2>Open collaboration, grounded in real geophysical problems.</h2><p>We welcome academic exchange across seismic processing, inversion, AI algorithms, foundation models and geophysical agents.</p></div> <div class="contact-card"><small>Public academic email</small><a href="mailto:jwm@pku.edu.cn">jwm@pku.edu.cn</a><a class="contact-secondary" href="https://huggingface.co/GeoBrain" target="_blank" rel="noopener noreferrer">GeoBrain on Hugging Face ↗</a></div> </div> </section> </main> <footer class="site-footer"> <div class="shell footer-grid"> <div> <a class="footer-brand" href="/en/" aria-label="GeoBrain Home"><img src="/geobrain-logo.jpg" alt="GeoBrain" width="150" height="150"></a> <p>Artificial Intelligence × Exploration Geophysics</p> </div> <div> <span class="footer-label">Academic contact</span> <a href="mailto:jwm@pku.edu.cn">jwm@pku.edu.cn</a> <a href="https://www.geophy.pku.edu.cn/people/majianwei/" target="_blank" rel="noopener noreferrer">Official PKU profile ↗</a> </div> <div> <span class="footer-label">Explore</span> <a href="/en/guide/">Starter Guide</a> <a href="/en/publications/">Publications</a> <a href="/en/projects/">SeismicBench</a> <a href="https://huggingface.co/GeoBrain" target="_blank" rel="noopener noreferrer">Hugging Face ↗</a> </div> </div> <div class="shell footer-bottom"> <span>© 2026 GeoBrain Research Group</span> <span>Content verified · 2026-08-29</span> </div> </footer> </body> </html>
