@@ -7,10 +7,21 @@ const canonical = new URL(target, Astro.site ?? Astro.url.origin);
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
-    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <meta name="color-scheme" content="light dark" />
+    <noscript><meta http-equiv="refresh" content={`0; url=${target}`} /></noscript>
     <link rel="canonical" href={canonical} />
     <title>GeoBrain 团队</title>
-    <script is:inline define:vars={{ target }}>window.location.replace(target);</script>
+    <script is:inline define:vars={{ target }}>
+      let path = target;
+      let dark = matchMedia('(prefers-color-scheme: dark)').matches;
+      try {
+        if (localStorage.getItem('geobrain-lang') === 'en') path = target.replace(/zh\/$/, 'en/');
+        const theme = localStorage.getItem('geobrain-theme');
+        if (theme) dark = theme === 'dark';
+      } catch {}
+      document.documentElement.style.background = dark ? '#0b1422' : '#f8fafd';
+      window.location.replace(path + location.search + location.hash);
+    </script>
   </head>
-  <body><a href={target}>进入 GeoBrain 团队网站</a></body>
+  <body><a href={target}>进入 GeoBrain 团队网站</a> · <a href={`${import.meta.env.BASE_URL}en/`} lang="en">GeoBrain in English</a></body>
 </html>

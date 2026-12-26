@@ -1,0 +1,12 @@
+---
+import type { Lang } from '../data/site';
+import { pathFor, ui } from '../lib/i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<a class="brand" href={pathFor(lang)} aria-label={`GeoBrain · ${ui[lang].nav.home}`}>
+  <span class="brand-emblem">
+    <img src={`${import.meta.env.BASE_URL}geobrain-logo.jpg`} alt="" width="1254" height="1254" />
+  </span>
+  <span>Geo<span class="brand-accent">Brain</span></span>
+</a>

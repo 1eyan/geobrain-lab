@@ -23,8 +23,8 @@ const encryptedUrl = `${import.meta.env.BASE_URL}${siteMeta.guideEncryptedFile}`
   <section class="page-hero guide-hero">
     <div class="shell guide-hero-grid">
       <div>
-        <p class="eyebrow">GeoBrain onboarding · 2026</p>
-        <h1 class="page-title">{lang === 'zh' ? '从这里，建立地球物理与人工智能的共同语言。' : 'Start here: build a shared language for geophysics and AI.'}</h1>
+        <p class="eyebrow">{lang === 'zh' ? 'GeoBrain 入门 · 2026' : 'GeoBrain onboarding · 2026'}</p>
+        <h1 class="page-title">{lang === 'zh' ? <>地球物理与人工智能<br />新人培训手册</> : 'Geophysics & AI Starter Handbook'}</h1>
         <p class="lede">{lang === 'zh' ? '本手册由 GeoBrain、MGGA 编写，面向新入组研究生与本科生，覆盖研究任务、人工智能基础、科研工具、论文阅读与实践资源。' : 'Prepared by GeoBrain and MGGA for new graduate and undergraduate members, this handbook covers research tasks, AI foundations, scientific tools, paper reading and practical resources.'}</p>
         <div class="hero-actions">
           <a class="button button-primary" href="#guide-access">{lang === 'zh' ? '输入密码阅读' : 'Enter password to read'}<span>↓</span></a>
@@ -39,7 +39,7 @@ const encryptedUrl = `${import.meta.env.BASE_URL}${siteMeta.guideEncryptedFile}`
     <div class="shell">
       <div class="guide-access-panel" data-guide-shell data-encrypted-url={encryptedUrl} data-iterations="310000" data-lang={lang}>
         <div>
-          <p class="eyebrow">Protected access</p>
+          <p class="eyebrow">{lang === 'zh' ? '成员专区' : 'Protected access'}</p>
           <h2>{lang === 'zh' ? '输入访问密码' : 'Enter access password'}</h2>
           <p>{lang === 'zh' ? '验证成功后可在线阅读或下载本手册。刷新页面后需要重新验证。' : 'After verification, the handbook can be read online or downloaded. A page refresh requires verification again.'}</p>
         </div>
@@ -68,7 +68,7 @@ const encryptedUrl = `${import.meta.env.BASE_URL}${siteMeta.guideEncryptedFile}`
   <section class="section-tight guide-reader-section" data-guide-content hidden>
     <div class="shell">
       <div class="guide-reader-head">
-        <div><p class="eyebrow">Read online</p><h2>{lang === 'zh' ? '在线阅读' : 'Read online'}</h2></div>
+        <div><p class="eyebrow">{lang === 'zh' ? '手册' : 'Read online'}</p><h2>{lang === 'zh' ? '在线阅读' : 'Read online'}</h2></div>
         <span>{siteMeta.guidePages} {lang === 'zh' ? '页' : 'pages'} · PDF</span>
       </div>
       <div class="guide-reader-actions">

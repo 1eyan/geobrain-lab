@@ -1,7 +1,30 @@
-<div class="wave-field" aria-hidden="true">
-  <div class="wave-grid"></div>
-  {Array.from({ length: 13 }).map((_, index) => (
-    <span class="wave-trace" style={`--i:${index}; --phase:${(index % 4) * 0.35}s`}></span>
-  ))}
-  <div class="wave-depth"><span>0.0</span><span>1.2</span><span>2.4 km</span></div>
-</div>
+---
+// Vary the spacing between traces as they pass under the particle emblem.
+const traces = Array.from({ length: 26 }, (_, i) => {
+  const offset = (start: number, step = 2.8) => (start + i * step).toFixed(1);
+  return `M-20 ${offset(115)} C120 ${offset(66)} 290 ${offset(98)} 440 ${offset(108)}
+    S680 ${offset(24, 3.75)} 850 ${offset(82, 2.16)}
+    S1120 ${offset(180, 1.54)} 1260 ${offset(82)}
+    S1460 ${offset(16, 2.38)} 1510 ${offset(36, 3.5)}`;
+});
+---
+<svg aria-hidden="true" viewBox="0 0 1440 205" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width=".9">
+  {traces.map((d) => <path d={d} />)}
+</svg>
+
+<style>
+  svg {
+    position: absolute;
+    inset: auto 0 -15px;
+    width: 100%;
+    height: min(14.2vw, 29%);
+    z-index: -1;
+    color: var(--accent);
+    opacity: .17;
+    mask-image: linear-gradient(90deg, #0007, #0001 34%, #000 72%);
+    pointer-events: none;
+  }
+  @media (max-width: 760px) {
+    svg { bottom: 0; height: 15%; opacity: .12; mask-image: linear-gradient(90deg, #000, #0002 50%, #000); }
+  }
+</style>

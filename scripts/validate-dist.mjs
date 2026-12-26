@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
 
 const required = [
   'dist/zh/index.html',
@@ -14,6 +14,8 @@ const required = [
   'dist/en/projects/index.html',
   'dist/zh/news/index.html',
   'dist/en/news/index.html',
+  'dist/zh/guide/index.html',
+  'dist/en/guide/index.html',
 ];
 
 const missing = required.filter((file) => !existsSync(file));
@@ -29,6 +31,19 @@ function walk(dir) {
 const htmlFiles = walk('dist').filter((file) => file.endsWith('.html'));
 for (const file of htmlFiles) {
   const html = readFileSync(file, 'utf8');
+  const [lang, ...route] = relative('dist', file).split(sep);
+  if (lang === 'zh' || lang === 'en') {
+    const other = lang === 'zh' ? 'en' : 'zh';
+    const counterpart = join('dist', other, ...route);
+    if (!existsSync(counterpart)) throw new Error(`Missing translation for ${file}`);
+    const languageLink = html.match(/<a\b[^>]*\bhreflang="[^"]+"[^>]*>/)?.[0];
+    const translatedPath = [other, ...route].join('/').replace(/index\.html$/, '');
+    const base = (process.env.BASE_PATH ?? '/').replace(/\/$/, '');
+    if (!languageLink?.includes(`href="${base}/${translatedPath}"`) || !languageLink.includes(`hreflang="${other}"`)) {
+      throw new Error(`Missing or incorrect language switch in ${file}`);
+    }
+    if (!/<button\b[^>]*\bdata-theme-toggle\b/.test(html)) throw new Error(`Missing theme switch in ${file}`);
+  }
   if (/target="_blank"(?![^>]*rel="noopener noreferrer")/.test(html)) {
     throw new Error(`Unsafe external link in ${file}`);
   }

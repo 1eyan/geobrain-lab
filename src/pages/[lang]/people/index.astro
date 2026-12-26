@@ -6,11 +6,534 @@ import { localize, members, type Lang } from '../../../data/site';
 export function getStaticPaths() { return languages.map((lang) => ({ params: { lang }, props: { lang } })); }
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const t = ui[lang];
+const chinese = lang === 'zh';
+const labels = chinese ? {
+  description: 'GeoBrain 团队成员与研究方向。',
+  view: '展示方式', slides: '轮播', list: '列表', profile: '个人主页',
+  previous: '上一位成员', next: '下一位成员', play: '自动播放', pause: '暂停轮播', select: '选择成员',
+} : {
+  description: 'People and research roles in the GeoBrain Research Group.',
+  view: 'View mode', slides: 'Carousel', list: 'List', profile: 'View profile',
+  previous: 'Previous member', next: 'Next member', play: 'Start rotation', pause: 'Pause rotation', select: 'Select a member',
+};
+const portraits = members.map((member) => ({
+  id: member.id,
+  name: localize(member.name, lang),
+  alternate: member.name[chinese ? 'en' : 'zh'],
+  role: localize(member.role, lang),
+  bio: localize(member.bio, lang),
+  initials: member.initials,
+  src: member.photo && `${import.meta.env.BASE_URL}${member.photo}`,
+}));
+
+// Nested contours give the portrait a common backdrop, independent of photo colors.
+const contours = Array.from({ length: 16 }, (_, i) => {
+  const r = i * 7;
+  return `M ${-r},195 C ${-r},${90-r} ${141-r},${110-r} 236,${58-r}
+    S ${565+r},${52-r} ${530+r},165 S ${373+r},${270+r} 278,${328+r}
+    S ${-r},${365+r} ${-r},195Z`;
+});
 ---
-<BaseLayout lang={lang} title={t.nav.people} description={lang === 'zh' ? 'GeoBrain 团队成员与研究角色。' : 'People and research roles in the GeoBrain Research Group.'}>
-  <section class="page-hero"><div class="shell page-hero-grid"><div><p class="eyebrow">People</p><h1 class="page-title">{lang === 'zh' ? '共同建设开放、严谨的地球物理智能。' : 'Building open and rigorous geophysical intelligence together.'}</h1></div><aside class="page-aside"><strong>{members.length.toString().padStart(2, '0')}</strong>{lang === 'zh' ? '位成员来自相互连接的研究与工程角色。个人单位仅在有可靠公开来源时展示。' : 'members across connected research and engineering roles. Individual affiliations appear only when publicly verified.'}</aside></div></section>
-  <section class="section-tight"><div class="shell people-grid">
-    {members.map((member, index) => <a class:list={["person-card", index === 0 && "leader-card"]} href={pathFor(lang, `people/${member.id}`)}><div class="person-avatar" style={`--avatar:${member.accent}`}>{member.photo ? <img src={`${import.meta.env.BASE_URL}${member.photo}`} alt={localize(member.name, lang)} width="180" height="220" loading="lazy" /> : member.initials}</div><div class="person-content"><h2>{localize(member.name, lang)}</h2><p class="role">{localize(member.role, lang)}</p><p class="bio">{localize(member.bio, lang)}</p><span class="text-link">{t.common.learnMore}<span>→</span></span></div></a>)}
-  </div></section>
+
+<BaseLayout lang={lang} title={ui[lang].nav.people} description={labels.description}>
+  <div class="shell directory" data-people>
+    <script is:inline>
+      // Choose the layout before the browser paints it. Without JS the full list is visible.
+      (function (root) {
+        root.dataset.mode = 'carousel';
+        try {
+          if (localStorage.getItem('geobrain.people.view') === 'list') root.dataset.mode = 'list';
+        } catch {}
+      })(document.currentScript.parentElement);
+    </script>
+    <div class="directory-head">
+      <h1 class="page-title">{ui[lang].nav.people}</h1>
+      <div class="view-toggle" role="group" aria-label={labels.view}>
+        <button type="button" data-view="carousel" aria-controls="members" aria-pressed="false">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="3" width="10" height="14" rx="2"/><path d="M1.5 6v8m17-8v8"/></svg>
+          {labels.slides}
+        </button>
+        <button type="button" data-view="list" aria-controls="members" aria-pressed="true">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h1m4 0h11M2 10h1m4 0h11M2 15h1m4 0h11"/></svg>
+          {labels.list}
+        </button>
+      </div>
+    </div>
+
+    <div class="members-panel">
+      <div class="contours" aria-hidden="true">
+        <svg viewBox="0 0 540 390" preserveAspectRatio="xMidYMid slice">
+          {contours.map((d) => <path d={d} />)}
+        </svg>
+      </div>
+      <ol id="members" class="members">
+        {portraits.map((member) => (
+          <li data-id={member.id}>
+            <a class="entry" href={pathFor(lang, `people/${member.id}`)}>
+              <span class="portrait" aria-hidden="true">
+                {member.src ? <img src={member.src} width="240" height="300" alt="" /> : member.initials}
+              </span>
+              <span class="identity">
+                <span class="name">{member.name}</span>
+                <span class="other-name" lang={chinese ? 'en' : 'zh-CN'}>{member.alternate}</span>
+              </span>
+              <span class="role">{member.role}</span>
+              <span class="bio">{member.bio}</span>
+              <span class="profile-link">
+                <span>{labels.profile}</span>
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h15m-6-6 6 6-6 6"/></svg>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <span class="rotation-progress" aria-hidden="true"></span>
+    </div>
+
+    <div class="rail">
+      <div class="controls" role="group" aria-label={labels.slides}>
+        <span class="counter" aria-hidden="true"><b>01</b> / {String(members.length).padStart(2, '0')}</span>
+        <button type="button" data-step="-1" aria-controls="members" aria-label={labels.previous} title={labels.previous}>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg>
+        </button>
+        <button type="button" data-play={labels.play} data-pause={labels.pause} aria-label={labels.play} aria-controls="members">
+          <svg class="pause-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.5v11m7-11v11" stroke-width="3"/></svg>
+          <svg class="play-icon" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M5.5 4v12l10-6z"/></svg>
+        </button>
+        <button type="button" data-step="1" aria-controls="members" aria-label={labels.next} title={labels.next}>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg>
+        </button>
+      </div>
+      <div class="thumbnails" role="group" aria-label={labels.select}>
+        {portraits.map((member) => (
+          <button type="button" aria-controls="members" aria-label={member.name} title={member.name} data-id={member.id}>
+            <span class="thumbnail" aria-hidden="true">
+              {member.src ? <img src={member.src} alt="" width="56" height="56" /> : member.initials}
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+    <div class="announcement" role="status"></div>
+  </div>
 </BaseLayout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-people]')!;
+  const toggles = root.querySelectorAll<HTMLButtonElement>('[data-view]');
+  const panel = root.querySelector<HTMLElement>('.members-panel')!;
+  const members = [...root.querySelectorAll<HTMLElement>('.members li')];
+  const strip = root.querySelector<HTMLElement>('.thumbnails')!;
+  const photos = [...strip.querySelectorAll('button')];
+  const play = root.querySelector<HTMLButtonElement>('[data-play]')!;
+  const counter = root.querySelector('.counter b')!;
+  const progress = root.querySelector<HTMLElement>('.rotation-progress')!;
+  const rotationMs = 8000;
+  const announcement = root.querySelector('.announcement')!;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const total = members.length;
+  let carousel = root.dataset.mode === 'carousel';
+  let index = 0;
+  let autoplay = !reducedMotion.matches;
+  let visible = false;
+  let hovering = false;
+  let timer: number | undefined;
+  let indicator: Animation | undefined;
+
+  try {
+    const id = sessionStorage.getItem('geobrain.people.member');
+    index = Math.max(0, members.findIndex((member) => member.dataset.id === id));
+    if (sessionStorage.getItem('geobrain.people.paused') === 'true') autoplay = false;
+  } catch { /* Private browsing can block storage. */ }
+
+  function schedule() {
+    window.clearTimeout(timer);
+    indicator?.cancel();
+    play.toggleAttribute('data-playing', autoplay);
+    play.title = autoplay ? play.dataset.pause! : play.dataset.play!;
+    play.setAttribute('aria-label', play.title);
+    if (carousel && visible && !document.hidden && autoplay && !hovering) {
+      if (!reducedMotion.matches) {
+        indicator = progress.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], rotationMs);
+      }
+      timer = window.setTimeout(() => select(index + 1), rotationMs);
+    }
+  }
+
+  function setAutoplay(enabled: boolean) {
+    autoplay = enabled;
+    try { sessionStorage.setItem('geobrain.people.paused', String(!enabled)); } catch {}
+    schedule();
+  }
+
+  function centerPhoto(smooth: boolean) {
+    const photo = photos[index];
+    const offset = photo.getBoundingClientRect().left - strip.getBoundingClientRect().left;
+    strip.scrollBy({
+      left: offset + (photo.offsetWidth - strip.clientWidth) / 2,
+      behavior: smooth && !reducedMotion.matches ? 'smooth' : 'instant',
+    });
+  }
+
+  function select(next: number, action: 'auto' | 'manual' | 'init' = 'auto') {
+    panel.style.setProperty('--shift', next < index ? '-16px' : '16px');
+    index = (next + total) % total;
+    members.forEach((member, i) => {
+      member.inert = carousel && i !== index;
+      photos[i].setAttribute('aria-pressed', String(i === index));
+      photos[i].tabIndex = i === index ? 0 : -1;
+    });
+    counter.textContent = String(index + 1).padStart(2, '0');
+    if (carousel) centerPhoto(action !== 'init');
+    if (action === 'manual') announcement.textContent = `${photos[index].title}, ${index + 1} / ${total}`;
+    try { sessionStorage.setItem('geobrain.people.member', members[index].dataset.id!); } catch {}
+    if (action === 'manual') setAutoplay(false);
+    else schedule();
+  }
+
+  function setView() {
+    root.dataset.mode = carousel ? 'carousel' : 'list';
+    toggles.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.view === root.dataset.mode)));
+    select(index, 'init');
+  }
+
+  toggles.forEach((button) => button.addEventListener('click', () => {
+    carousel = button.dataset.view === 'carousel';
+    setView();
+    try { localStorage.setItem('geobrain.people.view', root.dataset.mode!); } catch {}
+  }));
+
+  photos.forEach((button, i) => button.addEventListener('click', () => select(i, 'manual')));
+  root.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((button) => {
+    button.addEventListener('click', () => select(index + Number(button.dataset.step), 'manual'));
+  });
+  play.addEventListener('click', () => setAutoplay(!autoplay));
+
+  root.addEventListener('keydown', (event) => {
+    if (!carousel || event.altKey || event.metaKey || event.ctrlKey) return;
+    const next = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: total - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    const moveFocus = panel.contains(document.activeElement) || strip.contains(document.activeElement);
+    select(next, 'manual');
+    if (moveFocus) photos[index].focus({ preventScroll: true });
+  });
+
+  // Pause on focus so that a focused profile cannot move away from a reader.
+  root.addEventListener('focusin', (event) => {
+    if (event.target instanceof HTMLElement && event.target !== play && event.target.matches(':focus-visible')) {
+      autoplay = false;
+      schedule();
+    }
+  });
+  for (const region of [panel, strip]) {
+    region.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'mouse') { hovering = true; schedule(); }
+    });
+    region.addEventListener('pointerleave', () => { hovering = false; schedule(); });
+  }
+
+  let start: { x: number; y: number } | undefined;
+  panel.addEventListener('touchstart', ({ touches }) => {
+    const first = touches[0];
+    start = touches.length === 1 ? { x: first.clientX, y: first.clientY } : undefined;
+  }, { passive: true });
+  panel.addEventListener('touchend', (event) => {
+    if (!carousel || !start) return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - start.x;
+    const dy = end.clientY - start.y;
+    start = undefined;
+    if (Math.abs(dx) > Math.max(44, Math.abs(dy) * 1.5)) {
+      if (event.cancelable) event.preventDefault();
+      select(index + (dx < 0 ? 1 : -1), 'manual');
+    }
+  });
+
+  reducedMotion.addEventListener('change', () => {
+    if (reducedMotion.matches) { autoplay = false; schedule(); }
+  });
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    schedule();
+  }).observe(panel);
+  document.addEventListener('visibilitychange', schedule);
+  window.addEventListener('resize', () => { if (carousel) centerPhoto(false); });
+  setView();
+  root.dataset.ready = '';
+</script>
+
+<style>
+  .directory {
+    --media-width: 40%;
+    --portrait-width: clamp(170px, 19vw, 232px);
+    --portrait-gap: clamp(32px, 5vw, 88px);
+    padding-block: clamp(36px, 5vw, 76px) clamp(64px, 7vw, 108px);
+  }
+  .directory-head, .controls, .view-toggle, .identity, .profile-link {
+    align-items: center;
+    display: flex;
+  }
+  .directory-head { justify-content: space-between; gap: 16px; margin-bottom: clamp(24px, 3vw, 44px); }
+  .directory button {
+    appearance: none;
+    background: none;
+    color: inherit;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    transition: background-color .2s, color .2s;
+  }
+  .directory svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex: none;
+  }
+  .view-toggle {
+    flex: none;
+    padding: 3px;
+    background: var(--surface-alt);
+    border: 1px solid var(--line);
+    border-radius: 100px;
+    color: var(--muted);
+    gap: 2px;
+  }
+  .view-toggle button {
+    border-radius: inherit;
+    gap: 8px;
+    min-height: 36px;
+    padding-inline: 16px;
+    font-size: .9rem;
+    font-weight: 550;
+  }
+  .view-toggle button:hover { color: var(--ink); }
+  .view-toggle button[aria-pressed="true"] {
+    color: var(--accent);
+    background: var(--surface);
+    box-shadow: 0 1px 4px #0001, inset 0 0 0 1px color-mix(in srgb, var(--accent) 24%, transparent);
+  }
+  .view-toggle svg { width: 16px; height: 16px; }
+  .announcement { position: absolute; overflow: hidden; clip-path: inset(50%); width: 1px; height: 1px; }
+
+  /* A single, readable directory also works when scripts are unavailable. */
+  .members { margin: 0; padding: 0; list-style: none; }
+  .entry {
+    display: grid;
+    grid-template-columns: auto minmax(200px, .9fr) 1fr auto;
+    align-items: center;
+    column-gap: clamp(16px, 2.3vw, 32px);
+    padding-block: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .directory:not([data-mode]) .view-toggle,
+  .directory:not([data-mode="carousel"]) :is(.contours, .rail, .bio, .profile-link span) { display: none; }
+  .directory:not([data-mode="carousel"]) .members { border-bottom: 1px solid var(--line); }
+  .identity { flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+  .name {
+    font: 500 clamp(1.3rem, 2vw, 1.75rem)/1.25 var(--serif);
+    letter-spacing: -.025em;
+    transition: color .24s;
+  }
+  .other-name { font-size: .94rem; color: var(--muted); letter-spacing: .02em; }
+  .role { font-size: .95rem; color: var(--muted); }
+  .portrait, .thumbnail {
+    flex: none;
+    width: 52px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--surface-alt);
+    color: var(--accent);
+    font: 500 1.35rem var(--serif);
+    display: grid;
+    place-items: center;
+    position: relative;
+  }
+  .directory img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+  [data-id="jianwei-ma"] img { background: linear-gradient(90deg, #fef5e4, #fffcef, #fffae9); padding-top: 5%; }
+  [data-id="peng-hu"] img, [data-id="yuying-cheng"] img { object-position: center 19%; }
+  [data-id="yulong-ge"] img { transform: scale(1.12); transform-origin: top; }
+  .profile-link { color: var(--accent); gap: 12px; font-size: .92rem; font-weight: 600; }
+  .profile-link svg { transition: transform .26s ease; }
+  .entry:is(:hover, :focus-visible) .profile-link svg { transform: translateX(4px); }
+  .directory:not([data-mode="carousel"]) .entry:is(:hover, :focus-visible) .name { color: var(--accent); }
+
+  /* The same entries stack in one grid area so the tallest bio sets a stable stage height. */
+  [data-mode="carousel"] .members-panel {
+    position: relative;
+    isolation: isolate;
+    border-block: 1px solid var(--line);
+    touch-action: pan-y pinch-zoom;
+  }
+  [data-mode="carousel"] .rotation-progress {
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    background: var(--accent);
+    opacity: .6;
+    transform-origin: left;
+    transform: scaleX(0);
+    pointer-events: none;
+  }
+  .contours {
+    position: absolute;
+    z-index: -1;
+    width: var(--media-width);
+    height: 100%;
+    color: var(--accent);
+    background: radial-gradient(ellipse, var(--accent-soft), transparent 75%);
+    mask-image: linear-gradient(90deg, transparent, black 22%, black 78%, transparent);
+  }
+  .contours svg { width: 100%; height: 100%; opacity: .26; stroke-width: .9; }
+  [data-mode="carousel"] .members { display: grid; overflow: clip; overflow-clip-margin: 7px; }
+  [data-mode="carousel"] li {
+    grid-area: 1 / 1;
+    display: flex;
+    min-width: 0;
+  }
+  [data-mode="carousel"]:not([data-ready]) .members li:not(:first-child),
+  [data-mode="carousel"] li[inert] { visibility: hidden; }
+  [data-mode="carousel"] .entry {
+    flex: 1;
+    min-width: 0;
+    grid-template-columns: var(--media-width) 1fr;
+    column-gap: var(--portrait-gap);
+    grid-template-rows: auto auto auto auto;
+    align-content: center;
+    padding-block: clamp(36px, 3.4vw, 52px);
+    border-top: 0;
+  }
+  [data-mode="carousel"] .portrait {
+    grid-area: 1 / 1 / -1;
+    justify-self: center;
+    width: var(--portrait-width);
+    aspect-ratio: 4 / 5;
+    border-radius: 12px;
+    box-shadow: 0 12px 35px -14px rgb(2 25 58 / .35), 0 0 0 1px var(--line);
+    font-size: 3rem;
+  }
+  [data-mode="carousel"] .identity { align-self: end; margin-bottom: 10px; }
+  [data-mode="carousel"] .name {
+    font-size: clamp(2.35rem, 4.45vw, 4.35rem);
+    line-height: 1.08;
+    letter-spacing: -.04em;
+  }
+  [data-mode="carousel"] .other-name { font-size: clamp(1rem, 1.4vw, 1.2rem); }
+  [data-mode="carousel"] .role { color: var(--accent); font-size: 1rem; font-weight: 550; align-self: start; }
+  .bio {
+    align-self: start;
+    margin: clamp(16px, 1.7vw, 26px) var(--portrait-gap) 0 0;
+    font-size: clamp(1rem, 1.3vw, 1.14rem);
+    max-width: 50ch;
+    line-height: 1.75;
+    text-wrap: pretty;
+    color: var(--muted);
+  }
+  [data-mode="carousel"] .profile-link { align-self: start; margin-top: 28px; }
+  .rail { display: flex; align-items: center; margin-top: 26px; gap: clamp(20px, 4vw, 56px); }
+  .controls { gap: 6px; flex: none; order: 1; }
+  .controls button { width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; }
+  .controls button:is(:focus-visible, :hover) { color: var(--accent); background: var(--accent-soft); }
+  .counter { color: var(--muted); font: .94rem/1 var(--mono); white-space: pre; margin-right: 14px; }
+  .counter b { color: var(--ink); font-weight: 600; }
+  [data-play]:not([data-playing]) .pause-icon, [data-playing] .play-icon { display: none; }
+  .thumbnails {
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+    gap: clamp(8px, 1vw, 14px);
+    min-width: 0;
+    padding: 8px 5px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+  }
+  .thumbnails button {
+    flex: none;
+    width: clamp(48px, 5vw, 64px);
+    aspect-ratio: 1;
+    padding: 4px;
+    border-radius: 50%;
+    position: relative;
+  }
+  .thumbnail {
+    width: 100%;
+    transition: filter .28s, opacity .28s;
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .thumbnails button[aria-pressed="false"]:not(:hover, :focus-visible) .thumbnail { filter: saturate(.7); opacity: .84; }
+  .thumbnails button[aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--accent);
+    border-radius: inherit;
+  }
+  @media (min-width: 961px) {
+    .thumbnails button { flex: 1; min-width: 44px; max-width: 64px; }
+  }
+  @media (max-width: 940px) {
+    .directory { --media-width: 33%; --portrait-gap: 28px; }
+    .bio { margin-right: 0; }
+    .entry { grid-template-columns: auto 1fr auto; row-gap: 3px; }
+    .portrait { grid-row: 1 / 3; }
+    .role { grid-column: 2; }
+    .profile-link { grid-area: 1 / 3 / 3; }
+    [data-mode="carousel"] .profile-link { grid-area: auto; }
+    .controls { gap: 4px; }
+    .counter { margin-right: 8px; }
+  }
+  @media (max-width: 960px) {
+    .rail { flex-direction: column; gap: 10px; margin-top: 18px; }
+    .controls { gap: 8px; order: 0; width: 100%; }
+    .counter { margin-right: auto; }
+    .thumbnails { width: 100%; }
+  }
+  @media (max-width: 680px) {
+    .directory { --portrait-width: clamp(124px, 32vw, 170px); padding-block: 26px 44px; }
+    .directory-head { gap: 8px; margin-bottom: 18px; }
+    .directory-head .page-title { font-size: clamp(1.65rem, 7vw, 2.4rem); }
+    .view-toggle button { font-size: .875rem; min-height: 36px; padding-inline: 10px; gap: 5px; }
+    .entry { column-gap: 14px; padding-block: 16px; }
+    .identity { gap: 4px 8px; }
+    .other-name, .role { font-size: .875rem; }
+    .portrait { width: 44px; }
+    .contours { width: 100%; height: calc(var(--portrait-width) * 1.25 + 48px); }
+    .contours svg { mask-image: linear-gradient(to bottom, black 55%, transparent); }
+    [data-mode="carousel"] .entry {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      text-align: center;
+      padding-block: 22px;
+    }
+    [data-mode="carousel"] .identity { align-self: center; justify-content: center; margin: 20px 0 6px; }
+    [data-mode="carousel"] .name { font-size: clamp(1.85rem, 7vw, 2.15rem); }
+    [data-mode="carousel"] .other-name { font-size: .95rem; }
+    [data-mode="carousel"] .role { align-self: center; font-size: .88rem; }
+    .bio { margin: 14px auto 22px; font-size: .94rem; line-height: 1.65; }
+    [data-mode="carousel"] .profile-link { align-self: center; margin-top: auto; }
+    .thumbnails { gap: 12px; }
+  }
+  @media (max-width: 380px) {
+    .view-toggle { padding: 2px; }
+    .view-toggle button { padding-inline: 8px; }
+    .view-toggle svg { display: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-mode="carousel"] li:not([inert]) { animation: select-member .45s ease-out; }
+    @keyframes select-member {
+      from { opacity: 0; transform: translateX(var(--shift, 0)); }
+      to { opacity: 1; transform: none; }
+    }
+  }
+</style>

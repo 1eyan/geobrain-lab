@@ -2,6 +2,7 @@
 import type { PublicationEntry } from '../lib/content';
 import type { Lang } from '../data/site';
 import { getMember, localize } from '../data/site';
+import { memberMark, pathFor } from '../lib/i18n';
 
 interface Props { publication: PublicationEntry; lang: Lang; compact?: boolean }
 const { publication, lang, compact = false } = Astro.props;
@@ -30,10 +31,13 @@ const statusLabels = {
     <div class="tag-list">
       {p.topics.map((topic) => <span>{topicLabels[lang][topic]}</span>)}
     </div>
-    <div class="member-dots" aria-label={lang === 'zh' ? '团队作者' : 'Team authors'}>
+    <div class="member-dots" role="group" aria-label={lang === 'zh' ? '团队作者' : 'Team authors'}>
       {p.members.map((id) => {
         const member = getMember(id);
-        return member && <span title={localize(member.name, lang)} style={`--dot:${member.accent}`}>{member.initials}</span>;
+        if (!member) return null;
+        const mark = memberMark(member, lang);
+        const name = localize(member.name, lang);
+        return <a href={pathFor(lang, `people/${member.id}`)} title={name} aria-label={lang === 'en' ? `${mark} · ${name}` : name}>{mark}</a>;
       })}
     </div>
   </div>

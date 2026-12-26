@@ -1,5 +1,6 @@
 ---
 import { siteMeta } from '../data/site';
+import Brand from './Brand.astro';
 import type { Lang } from '../data/site';
 import { pathFor, ui } from '../lib/i18n';
 
@@ -11,7 +12,7 @@ const t = ui[lang];
 <footer class="site-footer">
   <div class="shell footer-grid">
     <div>
-      <a class="footer-brand" href={pathFor(lang)} aria-label={`${siteMeta.shortName} ${t.nav.home}`}><img src={`${import.meta.env.BASE_URL}geobrain-logo.jpg`} alt="GeoBrain" width="150" height="150" /></a>
+      <Brand lang={lang} />
       <p>{siteMeta.descriptor[lang]}</p>
     </div>
     <div>
@@ -28,7 +29,7 @@ const t = ui[lang];
     </div>
   </div>
   <div class="shell footer-bottom">
-    <span>© {new Date().getFullYear()} GeoBrain Research Group</span>
+    <span>© {new Date().getFullYear()} {siteMeta.name[lang]}</span>
     <span>{lang === 'zh' ? '内容核验日期' : 'Content verified'} · {siteMeta.verifiedOn}</span>
   </div>
 </footer>

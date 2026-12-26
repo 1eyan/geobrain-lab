@@ -2,423 +2,173 @@
 const logoUrl = `${import.meta.env.BASE_URL}geobrain-logo.jpg`;
 ---
 
-<div class="particle-logo" data-particle-logo data-logo-src={logoUrl} aria-hidden="true">
-  <canvas aria-hidden="true"></canvas>
-  <img class="particle-logo-fallback" src={logoUrl} alt="" width="1254" height="1254" />
-  <div class="particle-noise" aria-hidden="true"></div>
-  <div class="particle-wordmark" aria-hidden="true">
-    <div class="wordmark-layer wordmark-dust">
-      <strong>Geo<span>Brain</span></strong>
-      <small>AI FOR GEOPHYSICS</small>
-    </div>
-    <div class="wordmark-layer wordmark-clear">
-      <strong>Geo<span>Brain</span></strong>
-      <small>AI FOR GEOPHYSICS</small>
-    </div>
-  </div>
+<div class="particle-logo" data-particle-logo aria-hidden="true">
+  <div class="orbit"></div>
+  <img src={logoUrl} width="1254" height="1254" alt="" fetchpriority="high" />
+  <canvas></canvas>
+  <div class="signature">Geo<span>Brain</span></div>
 </div>
 
-<script is:inline>
-  (() => {
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const hoverQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
-
-    document.querySelectorAll('[data-particle-logo]').forEach((root) => {
-      if (root.dataset.particleReady === 'true') return;
-      root.dataset.particleReady = 'true';
-
-      const canvas = root.querySelector('canvas');
-      const ctx = canvas?.getContext('2d');
-      const source = root.dataset.logoSrc;
-      const interactionSurface = root.closest('.hero') || root;
-      if (!canvas || !ctx || !source) return;
-
-      const particles = [];
-      const pointer = { x: 0, y: 0, active: false };
-      let width = 0;
-      let height = 0;
-      let frame = 0;
-      let start = performance.now();
-      let visible = true;
-      let touchFadeTimer = 0;
-      let wordmarkTarget = hoverQuery.matches ? .015 : .12;
-      let wordmarkCurrent = wordmarkTarget;
-
-      const resize = () => {
-        const box = root.getBoundingClientRect();
-        width = Math.max(1, box.width);
-        height = Math.max(1, box.height);
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-        canvas.width = Math.round(width * dpr);
-        canvas.height = Math.round(height * dpr);
-        canvas.style.width = `${width}px`;
-        canvas.style.height = `${height}px`;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      };
-
-      const position = (particle) => {
-        const compact = width < 760;
-        const size = compact
-          ? Math.min(width * 1.18, height * .78, 620)
-          : Math.min(Math.max(width * 1.2, height * 1.38), 2040);
-        const centerX = compact ? width * .55 : width * .62;
-        const centerY = compact ? height * .67 : height * .55;
-        return {
-          x: centerX - size / 2 + particle.u * size,
-          y: centerY - size / 2 + particle.v * size,
-          size,
-        };
-      };
-
-      const renderedRadius = (targetSize, particle) =>
-        Math.min(2.15, Math.max(.78, targetSize / 600)) * particle.radius;
-
-      const particleReveal = (x, y) => {
-        const base = hoverQuery.matches ? .012 : .1;
-        if (!pointer.active) return base;
-        const distance = Math.hypot(x - pointer.x, y - pointer.y);
-        const radius = width < 760 ? 240 : Math.min(520, width * .36);
-        const linear = Math.max(0, 1 - distance / radius);
-        const eased = linear * linear * (3 - 2 * linear);
-        return Math.min(1, base + eased * .988);
-      };
-
-      const updateWordmarkReveal = () => {
-        const compact = width < 760;
-        const centerX = width * (compact ? .55 : .62);
-        const centerY = height * (compact ? .8 : .78);
-        const radius = compact ? 225 : Math.min(420, width * .32);
-        const base = hoverQuery.matches ? .015 : .12;
-        const distance = pointer.active ? Math.hypot(pointer.x - centerX, pointer.y - centerY) : radius;
-        const linear = pointer.active ? Math.max(0, 1 - distance / radius) : 0;
-        const reveal = Math.min(1, base + linear * linear * (3 - 2 * linear));
-        wordmarkTarget = reveal;
-      };
-
-      const animateWordmark = () => {
-        if (motionQuery.matches) {
-          wordmarkCurrent = wordmarkTarget;
-        } else {
-          const speed = wordmarkTarget > wordmarkCurrent ? .028 : .052;
-          wordmarkCurrent += (wordmarkTarget - wordmarkCurrent) * speed;
-        }
-        const clear = Math.max(0, Math.min(1, (wordmarkCurrent - .24) / .76));
-        const dust = Math.min(1, wordmarkCurrent * 2.8) * (1 - clear * .68);
-        root.style.setProperty('--wordmark-dust-opacity', dust.toFixed(3));
-        root.style.setProperty('--wordmark-clear-opacity', clear.toFixed(3));
-        root.style.setProperty('--wordmark-clear-blur', `${((1 - clear) * 8).toFixed(2)}px`);
-        root.style.setProperty('--wordmark-lift', `${((1 - wordmarkCurrent) * 8).toFixed(2)}px`);
-      };
-
-      const drawStatic = () => {
-        ctx.clearRect(0, 0, width, height);
-        particles.forEach((particle) => {
-          const target = position(particle);
-          ctx.globalAlpha = Math.min(1, particle.alpha * particleReveal(target.x, target.y) * 1.32);
-          ctx.fillStyle = particle.color;
-          ctx.beginPath();
-          ctx.arc(target.x, target.y, Math.max(.65, renderedRadius(target.size, particle)), 0, Math.PI * 2);
-          ctx.fill();
+<script>
+  // Sample the emblem, leaving out the printed lettering below it.
+  function start(root: HTMLElement) {
+    const image = root.querySelector('img')!;
+    const canvas = root.querySelector('canvas')!;
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    const ctx = context;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const point = { x: 0, y: 0, inside: false };
+    const N = 336;
+    const sampler = document.createElement('canvas');
+    sampler.width = sampler.height = N;
+    const brush = sampler.getContext('2d');
+    if (!brush) return;
+    brush.drawImage(image, 0, 0, N, N);
+    const rgba = brush.getImageData(0, 0, N, N * .636).data;
+    const particles: {
+      u: number; v: number; angle: number; drift: number; x: number; y: number;
+      vx: number; vy: number; size: number; light: string; dark: string;
+    }[] = [];
+    for (let y = 0; y < Math.floor(N * .636); y += 2) {
+      for (let x = 0; x < N; x += 2) {
+        const i = 4 * (x + N * y);
+        const r = rgba[i], g = rgba[i + 1], b = rgba[i + 2];
+        if (Math.max(r,g,b) - Math.min(r,g,b) < 26 && g > 174) continue;
+        const angle = Math.random() * Math.PI * 2;
+        const drift = Math.random();
+        const scatter = drift ** 10 * .112;
+        const u = (x / N - .51) * 1.37 + Math.cos(angle) * scatter;
+        const v = (y / N - .38) * 1.37 + Math.sin(angle) * scatter;
+        const lift = Math.max(0, 160 - g);
+        particles.push({
+          u, v, angle, drift,
+          x: u + .55 * Math.cos(angle), y: v + .55 * Math.sin(angle),
+          vx: 0, vy: 0,
+          size: (.0016 + Math.random() * .0023) * (1 - 4 * scatter),
+          light: `rgb(${r},${g},${b})`,
+          dark: `rgb(${r + lift * .75},${g + lift * .99},${b + lift * 1.15})`,
         });
-        ctx.globalAlpha = 1;
-      };
+      }
+    }
+    let width = 0, height = 0, frame = 0, last = 0;
+    let visible = false;
+    let dark = document.documentElement.dataset.theme === 'dark';
+    const origin = performance.now();
 
-      const animate = (now) => {
-        if (!visible) {
-          frame = requestAnimationFrame(animate);
-          return;
-        }
-
-        animateWordmark();
-        const reduced = motionQuery.matches;
-        if (reduced) {
-          drawStatic();
-          frame = requestAnimationFrame(animate);
-          return;
-        }
-
-        const elapsed = Math.min(1, (now - start) / 1700);
-        const assemble = 1 - Math.pow(1 - elapsed, 4);
-        ctx.clearRect(0, 0, width, height);
-        ctx.globalCompositeOperation = 'source-over';
-
-        particles.forEach((particle, index) => {
-          const target = position(particle);
-          const drift = Math.sin(now * .00072 + particle.phase) * 1.25;
-          let tx = target.x + drift;
-          let ty = target.y + Math.cos(now * .0006 + particle.phase) * 1.05;
-          const reveal = particleReveal(target.x, target.y);
-
-          if (pointer.active) {
-            const dx = target.x - pointer.x;
-            const dy = target.y - pointer.y;
-            const distance = Math.hypot(dx, dy) || 1;
-            const radius = Math.min(220, width * .28);
-            if (distance < radius) {
-              const force = Math.pow(1 - distance / radius, 2) * 14;
-              tx += dx / distance * force;
-              ty += dy / distance * force;
+    function draw(now: number) {
+      frame = 0;
+      if (!visible || document.hidden || !width) return;
+      const still = reduce.matches;
+      const dt = Math.min(2, (now - last) / 16.67);
+      const damping = .78 ** dt;
+      last = now;
+      const t = now * .001;
+      const settling = still ? 0 : Math.max(0, 1 - (now - origin) / 1500) ** 4;
+      const scale = Math.min(width, height);
+      const cx = width * .5, cy = height * .49;
+      ctx.clearRect(0, 0, width, height);
+      for (const p of particles) {
+        let tx = p.u, ty = p.v;
+        if (!still) {
+          // Local turbulence passes through the point cloud like a travelling wave.
+          const wave = Math.max(0, Math.cos(5 * tx + 2 * ty - t * 1.1)) ** 6;
+          const amplitude = .002 + wave * (.002 + p.drift ** 6 * .035);
+          tx += amplitude * Math.sin(t + p.angle) + settling * Math.cos(p.angle) * .44;
+          ty += amplitude * Math.cos(t * 1.3 + p.angle) + settling * Math.sin(p.angle) * .44;
+          if (point.inside) {
+            const dx = tx - point.x, dy = ty - point.y;
+            const distance = Math.sqrt(dx * dx + dy * dy) || .001;
+            if (distance < .23) {
+              const kick = .06 * (1 - distance / .23) ** 2 / distance;
+              tx += dx * kick;
+              ty += dy * kick;
             }
           }
-
-          if (elapsed < 1) {
-            tx = particle.sx + (tx - particle.sx) * assemble;
-            ty = particle.sy + (ty - particle.sy) * assemble;
-          }
-
-          particle.vx += (tx - particle.x) * .052;
-          particle.vy += (ty - particle.y) * .052;
-          particle.vx *= .82;
-          particle.vy *= .82;
-          particle.x += particle.vx;
-          particle.y += particle.vy;
-
-          const shimmer = .78 + Math.sin(now * .0012 + index * .19) * .18;
-          ctx.globalAlpha = Math.min(1, particle.alpha * shimmer * Math.min(1, elapsed * 1.6 + .08) * reveal * 1.32);
-          ctx.fillStyle = particle.color;
-          ctx.beginPath();
-          ctx.arc(particle.x, particle.y, Math.max(.6, renderedRadius(target.size, particle)), 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.globalAlpha = 1;
-        frame = requestAnimationFrame(animate);
-      };
-
-      const burst = (x = width / 2, y = height / 2) => {
-        particles.forEach((particle) => {
-          const dx = particle.x - x;
-          const dy = particle.y - y;
-          const distance = Math.hypot(dx, dy) || 1;
-          const force = Math.max(0, 1 - distance / Math.max(width, height)) * (4 + Math.random() * 9);
-          particle.vx += dx / distance * force;
-          particle.vy += dy / distance * force;
-        });
-      };
-
-      const updatePointer = (event) => {
-        const box = root.getBoundingClientRect();
-        pointer.x = event.clientX - box.left;
-        pointer.y = event.clientY - box.top;
-        pointer.active = true;
-        updateWordmarkReveal();
-      };
-
-      interactionSurface.addEventListener('pointermove', updatePointer, { passive: true });
-      interactionSurface.addEventListener('pointerenter', updatePointer, { passive: true });
-      interactionSurface.addEventListener('pointerleave', () => {
-        pointer.active = false;
-        updateWordmarkReveal();
-      });
-      interactionSurface.addEventListener('pointerdown', (event) => {
-        updatePointer(event);
-        burst(pointer.x, pointer.y);
-        if (!hoverQuery.matches) {
-          window.clearTimeout(touchFadeTimer);
-          touchFadeTimer = window.setTimeout(() => {
-            pointer.active = false;
-            updateWordmarkReveal();
-          }, 1500);
+          p.vx = (p.vx + (tx - p.x) * .06 * dt) * damping;
+          p.vy = (p.vy + (ty - p.y) * .06 * dt) * damping;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          tx = p.x;
+          ty = p.y;
         }
-      }, { passive: true });
+        ctx.globalAlpha = (.9 - p.drift ** 8 * .36 + (still ? 0 : .09 * Math.sin(t * 2 + p.angle))) * (1 - settling);
+        ctx.fillStyle = dark ? p.dark : p.light;
+        ctx.beginPath();
+        ctx.arc(cx + tx * scale, cy + ty * scale, Math.max(.6, scale * p.size), 0, 2 * Math.PI);
+        ctx.fill();
+      }
+      root.classList.add('is-ready');
+      if (!still) schedule();
+    }
+    function schedule() {
+      if (!frame && visible && !document.hidden) frame = requestAnimationFrame(draw);
+    }
+    new ResizeObserver(([{contentRect}]) => {
+      width = contentRect.width; height = contentRect.height;
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      schedule();
+    }).observe(root);
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; schedule(); }).observe(root);
+    new MutationObserver(() => {
+      dark = document.documentElement.dataset.theme === 'dark';
+      schedule();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    document.addEventListener('visibilitychange', schedule);
+    reduce.addEventListener('change', schedule);
+    function move(e: PointerEvent) {
+      const box = root.getBoundingClientRect();
+      point.x = (e.clientX - box.left - width / 2) / Math.min(width, height);
+      point.y = (e.clientY - box.top - height * .49) / Math.min(width, height);
+      point.inside = true;
+    }
+    root.addEventListener('pointermove', move, { passive: true });
+    root.addEventListener('pointerleave', () => { point.inside = false; });
+    root.addEventListener('pointercancel', () => { point.inside = false; });
+    root.addEventListener('pointerdown', e => {
+      if (reduce.matches) return;
+      move(e);
+      for (const p of particles) {
+        const dx = p.x - point.x, dy = p.y - point.y;
+        const distance = Math.sqrt(dx * dx + dy * dy) || .001;
+        const kick = Math.max(0, .55 - distance) * (.025 + .04 * p.drift) / distance;
+        p.vx += dx * kick;
+        p.vy += dy * kick;
+      }
+    }, { passive: true });
+  }
 
-      const image = new Image();
-      image.decoding = 'async';
-      image.addEventListener('load', () => {
-        const sampleSize = 282;
-        const sampler = document.createElement('canvas');
-        sampler.width = sampleSize;
-        sampler.height = sampleSize;
-        const sampleCtx = sampler.getContext('2d', { willReadFrequently: true });
-        if (!sampleCtx) return;
-        sampleCtx.drawImage(image, 0, 0, sampleSize, sampleSize);
-        const pixels = sampleCtx.getImageData(0, 0, sampleSize, sampleSize).data;
-
-        resize();
-        for (let y = 0; y < sampleSize; y += 3) {
-          for (let x = 0; x < sampleSize; x += 3) {
-            const offset = (y * sampleSize + x) * 4;
-            const r = pixels[offset];
-            const g = pixels[offset + 1];
-            const b = pixels[offset + 2];
-            const a = pixels[offset + 3] / 255;
-            const brightness = (r * 299 + g * 587 + b * 114) / 1000;
-            const chroma = Math.max(r, g, b) - Math.min(r, g, b);
-            if (a < .2 || (brightness > 239 && chroma < 15)) continue;
-
-            const u = x / sampleSize;
-            const v = y / sampleSize;
-            if (v > .635) continue;
-            const target = position({ u, v });
-            const angle = Math.random() * Math.PI * 2;
-            const scatter = 70 + Math.random() * Math.max(width, height) * .7;
-            const darkLift = Math.max(0, 155 - brightness) * .38;
-            const particleR = Math.min(255, r * 1.12 + 20 + darkLift * .6);
-            const particleG = Math.min(255, g * 1.14 + 24 + darkLift * .82);
-            const particleB = Math.min(255, b * 1.18 + 30 + darkLift);
-            particles.push({
-              u,
-              v,
-              x: target.x + Math.cos(angle) * scatter,
-              y: target.y + Math.sin(angle) * scatter,
-              sx: target.x + Math.cos(angle) * scatter,
-              sy: target.y + Math.sin(angle) * scatter,
-              vx: 0,
-              vy: 0,
-              radius: brightness < 110 ? 1.42 : 1.08,
-              alpha: Math.min(1, .78 + (255 - brightness) / 210),
-              color: `rgb(${particleR},${particleG},${particleB})`,
-              phase: Math.random() * Math.PI * 2,
-            });
-          }
-        }
-
-        root.classList.add('is-ready');
-        updateWordmarkReveal();
-        start = performance.now();
-        cancelAnimationFrame(frame);
-        frame = requestAnimationFrame(animate);
-      }, { once: true });
-      image.src = source;
-
-      const resizeObserver = new ResizeObserver(() => resize());
-      resizeObserver.observe(root);
-      const visibilityObserver = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }, { threshold: .02 });
-      visibilityObserver.observe(root);
-    });
-  })();
+  document.querySelectorAll<HTMLElement>('[data-particle-logo]').forEach(root => {
+    const image = root.querySelector('img')!;
+    if (image.complete && image.naturalWidth) start(root);
+    else image.addEventListener('load', () => start(root), { once: true });
+  });
 </script>
 
 <style>
-  .particle-logo {
-    --wordmark-dust-opacity: .03;
-    --wordmark-clear-opacity: 0;
-    --wordmark-clear-blur: 8px;
-    --wordmark-lift: 7px;
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
-    color: #eaf4ff;
-    isolation: isolate;
-    pointer-events: none;
+  .particle-logo { width: 100%; aspect-ratio: 1; position: relative; isolation: isolate; }
+  canvas, img { position: absolute; width: 100%; height: 100%; inset: 0; }
+  .is-ready img { opacity: 0; }
+  img { width: 67%; height: auto; inset: 18% auto auto 16.5%; border-radius: 14%; }
+  canvas { mask-image: radial-gradient(closest-side,#000 77%,transparent); }
+  .orbit {
+    position: absolute; inset: 5%; border: 1px solid color-mix(in srgb, var(--accent) 15%, transparent);
+    border-radius: 50%; opacity: .88;
   }
-  .particle-logo::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background-image:
-      linear-gradient(rgba(126, 182, 255, .045) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(126, 182, 255, .045) 1px, transparent 1px);
-    background-size: 46px 46px;
-    mask-image: linear-gradient(90deg, transparent 8%, black 58%, black 100%);
+  .orbit::before, .orbit::after {
+    content: ''; position: absolute; inset: -3.2%; border-radius: 50%; pointer-events: none;
+    background: repeating-conic-gradient(var(--accent) 0deg .18deg, transparent .18deg 3deg);
+    mask-image: radial-gradient(closest-side,transparent 98%,black 98%); opacity: .34;
   }
-  .particle-logo::after {
-    content: "";
-    position: absolute;
-    top: 4%;
-    right: -16%;
-    bottom: -10%;
-    left: 8%;
-    z-index: 1;
-    border-radius: 50%;
-    background: radial-gradient(circle, transparent 0 32%, rgba(106,168,255,.07) 32.2% 32.5%, transparent 32.8% 46%, rgba(90,216,204,.05) 46.2% 46.5%, transparent 46.8%);
-    animation: particle-orbit 9s ease-in-out infinite alternate;
+  .orbit::after { inset: 3.5%; mask-image: radial-gradient(closest-side, transparent 99.5%,black 99.5%); opacity: .45; }
+  .signature {
+    font: 600 clamp(1rem, 1.6vw, 1.6rem)/1 var(--sans); color: var(--ink);
+    letter-spacing: -.055em; position: absolute; left: 50%; bottom: 9%;
+    transform: translate(-50%, 6px); opacity: 0; filter: blur(5px);
+    transition: opacity .55s, transform .55s, filter .55s;
   }
-  canvas { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; opacity: 1; filter: saturate(1.28) brightness(1.2) drop-shadow(0 0 3px rgba(91, 160, 246, .2)); mask-image: linear-gradient(90deg, rgba(0,0,0,.18) 0%, rgba(0,0,0,.54) 24%, rgba(0,0,0,.97) 52%, black 72%); }
-  .particle-logo-fallback {
-    position: absolute;
-    top: 55%;
-    left: 62%;
-    z-index: 2;
-    width: min(120%, 2040px);
-    height: auto;
-    border-radius: 22px;
-    opacity: .025;
-    mix-blend-mode: screen;
-    clip-path: inset(0 0 36% 0);
-    transform: translate(-50%, -50%);
-    transition: opacity .45s ease;
-  }
-  .is-ready .particle-logo-fallback { opacity: 0; }
-  .particle-noise {
-    position: absolute;
-    inset: 0;
-    z-index: 4;
-    pointer-events: none;
-    opacity: .085;
-    background-image: radial-gradient(rgba(191, 222, 255, .75) .45px, transparent .6px);
-    background-size: 5px 5px;
-    mask-image: radial-gradient(circle at 50% 48%, black, transparent 75%);
-  }
-  .particle-wordmark {
-    position: absolute;
-    top: 78%;
-    left: 62%;
-    z-index: 5;
-    width: min(64vw, 900px);
-    color: #f2f7ff;
-    text-align: center;
-    text-shadow: 0 0 32px rgba(75, 146, 244, .22);
-    transform: translate(-50%, calc(-50% + var(--wordmark-lift)));
-    transition: transform .12s linear;
-  }
-  .wordmark-layer {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    flex-direction: column;
-  }
-  .wordmark-layer + .wordmark-layer { position: absolute; inset: 0; }
-  .wordmark-dust {
-    opacity: var(--wordmark-dust-opacity);
-    filter: blur(.35px);
-    -webkit-mask-image: radial-gradient(circle, #000 0 1px, transparent 1.45px);
-    mask-image: radial-gradient(circle, #000 0 1px, transparent 1.45px);
-    -webkit-mask-size: 4px 4px;
-    mask-size: 4px 4px;
-    text-shadow: 0 0 14px rgba(105, 173, 255, .42);
-  }
-  .wordmark-clear {
-    opacity: var(--wordmark-clear-opacity);
-    filter: blur(var(--wordmark-clear-blur));
-  }
-  .wordmark-layer strong {
-    display: block;
-    font-family: "Avenir Next", Avenir, Montserrat, var(--sans);
-    font-size: clamp(3rem, 7.4vw, 8rem);
-    font-weight: 520;
-    line-height: .86;
-    letter-spacing: -.075em;
-  }
-  .wordmark-layer strong span {
-    color: #74aefb;
-    background: linear-gradient(90deg, #6da8fa, #5ed7cc);
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .wordmark-layer small {
-    margin-top: clamp(14px, 1.5vw, 22px);
-    margin-left: .42em;
-    color: rgba(218, 234, 253, .78);
-    font-size: clamp(.56rem, .95vw, 1rem);
-    font-weight: 760;
-    letter-spacing: .42em;
-  }
-  @keyframes particle-orbit { from { transform: scale(.94) rotate(-2deg); opacity: .42; } to { transform: scale(1.04) rotate(2deg); opacity: .88; } }
-  @media (max-width: 720px) {
-    .particle-logo::before { mask-image: linear-gradient(180deg, transparent 5%, black 50%, black 100%); }
-    .particle-logo::after { top: 38%; right: -20%; bottom: -14%; left: -20%; }
-    canvas { opacity: .62; mask-image: linear-gradient(180deg, transparent 20%, rgba(0,0,0,.4) 47%, black 70%); }
-    .particle-logo-fallback { top: 67%; left: 55%; width: min(106%, 560px); opacity: .035; }
-    .particle-wordmark { top: 80%; left: 55%; width: min(92vw, 560px); }
-    .wordmark-layer strong { font-size: clamp(2.55rem, 14vw, 4.6rem); }
-    .wordmark-layer small { margin-top: 13px; font-size: .52rem; letter-spacing: .3em; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .particle-logo::after { animation: none; }
-  }
+  .signature span { color: var(--accent); }
+  .particle-logo:hover .signature { opacity: 1; transform: translate(-50%, 0); filter: none; }
 </style>

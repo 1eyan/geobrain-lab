@@ -25,8 +25,21 @@ A bilingual static academic website for the GeoBrain research group, built with 
 
 ```bash
 npm install
-npm run dev
+npm run dev:live
 ```
+
+The live server opens a browser and listens on the local computer only.
+Keep it running while editing. Start on [Home](http://127.0.0.1:4321/zh/)
+or [People](http://127.0.0.1:4321/zh/people/). Styles update in place and
+Astro refreshes affected pages when needed. Check the terminal for the actual
+port if 4321 is busy. Run `npm run dev:live -- --no-open` to skip opening
+a tab, or `npm run dev` for Astro's standard toolbar. Local edits stay local
+until a push to `demo`.
+
+The site follows the system theme until a user picks light or dark.
+Switching languages preserves the current page, filters and section.
+People supports a rotating portrait view and a compact list. Manual selection
+pauses rotation. The play button resumes it. Reduced motion starts paused.
 
 ## Content maintenance
 
