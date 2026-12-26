@@ -163,7 +163,7 @@ export const researchAreas: ResearchArea[] = [
   },
 ];
 
-const seismicBenchTeamPhotoSource = 'https://github.com/sixseven42/seismic-benchmark/tree/main/public/team';
+const seismicBenchTeamPhotoSource = 'https://spbench.geobrain.org.cn/#/overview';
 
 export const members: Member[] = [
   {
@@ -383,10 +383,10 @@ export const seismicBench = {
     { date: '2026-05-28', text: { zh: 'SeismicBench v1.0 发布', en: 'SeismicBench v1.0 released' } },
     { date: '2026-08-28', text: { zh: '方法、基准与结果数据完成新一轮核验', en: 'Methods, benchmarks and results re-verified' } },
   ],
-  siteUrl: 'https://sixseven42.github.io/seismic-benchmark/',
-  repoUrl: 'https://github.com/sixseven42/seismic-benchmark',
+  siteUrl: 'https://spbench.geobrain.org.cn/',
+  repoUrl: 'https://github.com/sixseven42/SPBench-Code_V2',
   modelsUrl: 'https://huggingface.co/GeoBrain',
-  logoUrl: 'https://raw.githubusercontent.com/sixseven42/seismic-benchmark/main/public/logo.png',
+  logoUrl: 'https://spbench.geobrain.org.cn/logo.png',
 };
 
 export function localize(value: Localized, lang: Lang) {
