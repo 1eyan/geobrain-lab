@@ -1,4 +1,13 @@
-<!DOCTYPE html><html lang="en"> <head><meta name="robots" content="noindex,nofollow"><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.2.9"><meta name="description" content="Contributes to literature collection, result verification and content maintenance for random-noise denoising."><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#f8fafd"><script>
+<!DOCTYPE html><html lang="en"> <head><meta name="robots" content="noindex,nofollow">
+<script>
+document.addEventListener('error', (event) => {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement)) return;
+  const path = image.getAttribute('src');
+  if (!path || !path.startsWith('/') || path.startsWith('//') || path.startsWith('/preview-images/')) return;
+  image.src = '/preview-images' + path;
+}, true);
+</script><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.2.9"><meta name="description" content="Contributes to literature collection, result verification and content maintenance for random-noise denoising."><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#f8fafd"><script>
       // Run before styles load, including on a direct visit to a subpage.
       (() => {
         const system = matchMedia('(prefers-color-scheme: dark)');
