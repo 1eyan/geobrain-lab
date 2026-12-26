@@ -1,33 +1,84 @@
-/* The hero stays on the same paper as the rest of the page. */
+/* The figure and type share one field. Colours stay in the active site theme. */
 .hero {
-  position: relative; isolation: isolate; overflow: hidden; border-bottom: 1px solid var(--line);
-  background: radial-gradient(ellipse 52% 94% at 78% 45%,color-mix(in srgb, var(--accent) 9%, transparent), transparent);
+  --hero-teal: #006b78;
+  --halo: #dbe9fd;
+  --tide: #d1efec;
+  --second-line: linear-gradient(105deg, #134b9f, #1858c3 54%, var(--hero-teal));
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse 44% 90% at 96% 95%, var(--tide), transparent),
+    radial-gradient(ellipse 49% 76% at 74% 34%, var(--halo), transparent),
+    var(--bg);
+}
+[data-theme="dark"] .hero {
+  --hero-teal: #63dcd6;
+  --halo: #0c2747;
+  --tide: #082f3b;
+  --second-line: linear-gradient(105deg, #d5e9ff 1%, #86bcff 47%, var(--hero-teal));
+  background:
+    radial-gradient(ellipse 45% 88% at 97% 96%, var(--tide), transparent),
+    radial-gradient(ellipse 50% 78% at 72% 29%, var(--halo), transparent),
+    linear-gradient(120deg, var(--bg), #040d1b 63%, #071826);
 }
 .hero::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; opacity: .42;
-  background-image: linear-gradient(var(--line) 1px,transparent 1px), linear-gradient(90deg,var(--line) 1px,transparent 1px);
-  background-size: 64px 64px; background-position: center center;
-  mask-image: radial-gradient(ellipse 61% 74% at 82% 39%,#000 8%,transparent 98%);
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: .38;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--accent) 18%, transparent) 1px,transparent 1px),
+    linear-gradient(90deg,color-mix(in srgb, var(--accent) 18%, transparent) 1px,transparent 1px);
+  background-size: 58px 58px;
+  background-position: center center;
+  mask-image: radial-gradient(ellipse 52% 78% at 86% 39%, #000 8%, transparent 98%);
 }
 .hero-grid {
-  display: grid; grid-template-columns: 53% 47%; min-height: clamp(610px, 77svh, 810px);
-  padding-block: clamp(48px, 5vw, 85px); align-items: center;
+  display: grid;
+  grid-template-columns: 54% 46%;
+  min-height: clamp(635px, 100svh - var(--bar), 960px);
+  padding-block: clamp(64px, 7svh, 94px) clamp(90px, 10svh, 126px);
+  align-items: center;
 }
 .hero-copy { position: relative; z-index: 1; }
 .hero .display {
-  font: 400 clamp(3.3rem, 5.32vw, 4.95rem)/1.02 var(--serif);
-  letter-spacing: -.052em; margin: 29px 0 25px;
+  font: 400 min(5.62vw, 5.125rem)/.985 var(--serif);
+  letter-spacing: -.053em;
+  margin: clamp(24px, 3.5svh, 42px) 0 28px;
 }
-.hero .display em { display: block; font-weight: inherit; color: var(--accent); text-wrap: balance; }
-:lang(zh) .hero .display { font-size: min(5.27vw, 4.82rem); letter-spacing: -.054em; font-weight: 600; line-height: 1.23; }
-:lang(zh) .hero .display em { font-style: normal; white-space: nowrap; }
-.hero .lede { max-width: min(92%, 54ch); font-size: clamp(1rem,1.35vw,1.2rem); color: var(--body); }
-:lang(zh) .hero .lede { max-width: min(92%, 30em); line-height: 1.9; }
+.hero .display em {
+  display: block;
+  width: fit-content;
+  font-weight: inherit;
+  text-wrap: balance;
+  color: var(--accent);
+  background: var(--second-line);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  padding: .04em .08em .12em 0;
+  margin-bottom: -.12em;
+}
+:lang(zh) .hero .display {
+  font-size: min(5.35vw, 4.76rem);
+  letter-spacing: -.056em;
+  font-weight: 600;
+  line-height: 1.19;
+}
+:lang(zh) .hero .display em { font-style: normal; white-space: nowrap; padding: 0; margin: 0; }
+.hero .lede { max-width: min(90%, 52ch); font-size: clamp(1rem, 1.34vw, 1.2rem); color: var(--body); }
+:lang(zh) .hero .lede { max-width: min(90%, 29em); line-height: 1.9; text-wrap: balance; }
+.hero .hero-actions { margin-top: clamp(28px, 4svh, 44px); }
 .hero .button { min-height: 49px; padding-inline: 26px; }
-.institution-strip { display: flex; align-items: center; gap: 24px; margin-top: clamp(35px,3.7vw,54px); }
-.institution-strip a { display: flex; align-items: center; gap: 9px; font-size: .86rem; line-height: 1.35; color: var(--muted); transition: color .2s; }
+.hero .button-primary { color: var(--bg); background: var(--ink); border-color: var(--ink); }
+.hero .button-primary:hover { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+.hero .button-ghost { background: transparent; border-color: color-mix(in srgb, var(--muted) 42%, transparent); }
+.hero .button-ghost:hover { border-color: var(--accent); }
+.institution-strip { display: flex; align-items: center; gap: 26px; margin-top: clamp(34px,5.2svh,58px); }
+.institution-strip a { display: flex; align-items: center; gap: 10px; font-size: .88rem; line-height: 1.35; color: var(--muted); transition: color .2s; }
 .institution-strip a:hover { color: var(--ink); }
-.institution-strip img { width: 32px; height: 32px; border-radius: 50%; background: #fff; object-fit: contain; }
+.institution-strip img { width: 34px; height: 34px; border-radius: 50%; background: #fff; object-fit: contain; }
+@media (forced-colors: active) {
+  .hero .display em { -webkit-text-fill-color: currentColor; }
+}
 .research-section { padding-bottom: calc(var(--space) * .45); }
 .research-section .kicker-row > div { flex-shrink: 0; }
 .research-grid { display: grid; grid-template-columns: repeat(5, 1fr); border-block: 1px solid var(--line); }
@@ -62,7 +113,7 @@
 .contact-card a:first-of-type { font: 400 clamp(1.6rem,2.4vw,2.4rem)/1.4 var(--serif); letter-spacing: -.025em; color: var(--accent); }
 .contact-card a:hover { text-decoration: underline; text-underline-offset: .2em; }
 @media (max-width: 1000px) {
-  .hero-grid { min-height: 540px; }
+  .hero-grid { min-height: clamp(560px, 90svh, 800px); }
   .hero .display { font-size: 5.4vw; }
   .institution-strip { gap: 16px; }
   .institution-strip a { font-size: .8rem; }
@@ -74,8 +125,11 @@
   .research-card p, .research-glyph { margin: 0; }
 }
 @media (max-width: 760px) {
-  .hero-grid { grid-template-columns: 1fr; justify-items: center; padding-block: 48px 30px; gap: 30px; }
-  .hero { background: radial-gradient(ellipse 74% 50% at 50% 76%,color-mix(in srgb,var(--accent) 10%, transparent),transparent); }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); justify-items: center; padding-block: clamp(32px, 4.5svh, 58px) 72px; gap: clamp(30px, 4.6svh, 55px); }
+  .hero, [data-theme="dark"] .hero {
+    background: radial-gradient(ellipse 62% 38% at 90% 95%, var(--tide), transparent),
+                radial-gradient(ellipse 70% 43% at 43% 75%, var(--halo), transparent), var(--bg);
+  }
   .hero::before { mask-image: radial-gradient(ellipse 82% 44% at 50% 75%,black,transparent); }
   .hero-copy { text-align: center; }
   .hero .eyebrow, .hero .hero-actions, .guide-band .hero-actions, .institution-strip { justify-content: center; }
@@ -84,11 +138,11 @@
   .hero .display em { max-width: 16em; margin-inline: auto; }
   :lang(zh) .hero .display { font-size: min(10.35vw,3.5rem); }
   .hero .lede, :lang(zh) .hero .lede { max-width: 34em; margin: auto; font-size: .98rem; line-height: 1.75; text-wrap: balance; }
+  .hero .hero-actions { margin-top: 24px; }
   .hero .button { padding-inline: 16px; min-height: 44px; }
   .institution-strip { margin-top: 24px; }
   .institution-strip img { width: 26px; height: 26px; }
   .institution-strip a { text-align: left; gap: 7px; }
-  .hero-grid .particle-logo { max-width: min(90vw, 390px); }
   .project-feature { grid-template-columns: 1fr; gap: 22px; padding: 28px 22px; }
   .project-visual { min-height: 145px; }
   .project-logo { width: 105px; }
