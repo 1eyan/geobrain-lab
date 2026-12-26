@@ -41,8 +41,16 @@ until a push to `demo`.
 
 The site follows the system theme until a user picks light or dark.
 Switching languages preserves the current page, filters and section.
-People supports a rotating portrait view and a compact list. Manual selection
-pauses rotation. The play button resumes it. Reduced motion starts paused.
+People opens with an arc of portraits. Drag the arc, use the arrow keys
+or select a neighbour to bring someone forward. The center portrait links
+to their profile. The carousel changes every 5.5 seconds and Spotlight
+every 8 seconds. Manual selection pauses rotation. The play button resumes
+it. Reduced motion starts paused.
+
+Append `?view=carousel`, `?view=spotlight` or `?view=list` to either language's
+People URL to share a specific layout. A link with a view overrides the
+browser's saved layout for that visit. Switching layouts keeps the current
+member and updates the link.
 
 ## Content maintenance
 
