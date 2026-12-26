@@ -13,7 +13,10 @@ The Sites Worker reads the release pointer and serves the pinned build
 from GitHub. Allow a few minutes for caches. Check `/demo-version.json`
 for the source SHA. A failed verification can occur after publication.
 If the preview is unavailable, check the workflow and GitHub raw file
-availability. Do not edit the generated branch directly.
+availability. The demo build includes a second path for each local image.
+If one image fails to load, the browser tries that path once from the
+same release. Production builds do not include this fallback. Do not edit
+the generated branch directly.
 
 Run `npm run changes` after fetching origin for the cumulative diff.
 After partner approval, review the demo-to-main pull request and merge
