@@ -2,11 +2,11 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ParticleLogo from '../../components/ParticleLogo.astro';
 import WaveField from '../../components/WaveField.astro';
-import ResearchGlyph from '../../components/ResearchGlyph.astro';
+import ResearchOverview from '../../components/ResearchOverview.astro';
 import '../../styles/home.css';
 import PublicationCard from '../../components/PublicationCard.astro';
 import { languages, pathFor, ui } from '../../lib/i18n';
-import { localize, researchAreas, seismicBench, siteMeta, type Lang } from '../../data/site';
+import { localize, seismicBench, siteMeta, type Lang } from '../../data/site';
 import { getSortedNews, getValidatedPublications } from '../../lib/content';
 
 export function getStaticPaths() {
@@ -30,10 +30,6 @@ const date = (value: Date) => new Intl.DateTimeFormat(lang === 'zh' ? 'zh-CN' : 
         <p class="eyebrow">{t.home.eyebrow}</p>
         <h1 class="display">{t.home.titleA} <em>{t.home.titleB}</em></h1>
         <p class="lede">{t.home.intro}</p>
-        <div class="hero-actions">
-          <a class="button button-primary" href={pathFor(lang, 'research')}>{t.nav.research}<span>→</span></a>
-          <a class="button button-ghost" href={pathFor(lang, 'projects')}>SeismicBench<span>→</span></a>
-        </div>
         <div class="institution-strip" aria-label={lang === 'zh' ? '合作高校' : 'Affiliated universities'}>
           <a href="https://www.pku.edu.cn/" target="_blank" rel="noopener noreferrer"><img src={`${import.meta.env.BASE_URL}pku-emblem.png`} alt={lang === 'zh' ? '北京大学校徽' : 'Peking University emblem'} width="44" height="44" /><span>{lang === 'zh' ? '北京大学' : 'Peking University'}</span></a>
           <a href="https://www.hit.edu.cn/" target="_blank" rel="noopener noreferrer"><img src={`${import.meta.env.BASE_URL}hit-emblem.png`} alt={lang === 'zh' ? '哈尔滨工业大学校徽' : 'Harbin Institute of Technology emblem'} width="44" height="44" /><span>{lang === 'zh' ? '哈尔滨工业大学' : 'Harbin Institute of Technology'}</span></a>
@@ -43,23 +39,7 @@ const date = (value: Date) => new Intl.DateTimeFormat(lang === 'zh' ? 'zh-CN' : 
     </div>
   </section>
 
-  <section class="section research-section">
-    <div class="shell">
-      <div class="kicker-row">
-        <div><p class="eyebrow">{lang === 'zh' ? '研究概览' : 'Research map'}</p><h2 class="section-title">{t.home.researchTitle}</h2></div>
-        <p class="lede">{t.home.researchIntro}</p>
-      </div>
-      <div class="research-grid">
-        {researchAreas.map((area) => (
-          <a class="research-card" href={`${pathFor(lang, 'research')}#${area.id}`}>
-            <ResearchGlyph topic={area.id} />
-            <span class="arrow" aria-hidden="true">↗</span>
-            <h3>{localize(area.title, lang)}</h3><p>{localize(area.short, lang)}</p>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
+  <ResearchOverview lang={lang} />
 
   <section class="section-tight">
     <div class="shell project-feature">

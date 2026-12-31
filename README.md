@@ -42,7 +42,7 @@ until a push to `demo`.
 The site follows the system theme until a user picks light or dark.
 Switching languages preserves the current page, filters and section.
 People defaults to Spotlight, with a compact list as an alternative.
-Spotlight rotates every 8 seconds. Manual selection pauses rotation.
+Spotlight rotates every 2 seconds. Manual selection pauses rotation.
 The play button resumes it. Reduced motion starts paused.
 
 Append `?view=spotlight` or `?view=list` to either language's

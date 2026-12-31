@@ -41,18 +41,7 @@
 }
 .tag-list > span { background: var(--surface-alt); border: none; font-size: .8rem; }
 
-/* Research index and details */
-.topic-nav { display: flex; flex-wrap: wrap; gap: 12px 27px; padding-block: 21px; border-bottom: 1px solid var(--line); }
-.topic-nav a { color: var(--body); font-size: .92rem; }
-.topic-nav a span { color: var(--accent); font: .82rem var(--mono); margin-right: 7px; }
-.topic-nav a:hover { color: var(--accent); }
-.area-detail { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr); gap: 36px 7%; padding-block: var(--space); }
-.area-detail + .area-detail { border-top: 1px solid var(--line); }
-.area-heading { grid-row: span 2; position: sticky; top: calc(var(--bar) + 38px); align-self: start; }
-.area-heading .research-glyph { display: block; width: 67px; height: auto; color: var(--accent); }
-.area-heading h2 { font: 500 clamp(1.85rem, 2.95vw, 2.76rem)/1.2 var(--serif); letter-spacing: -.03em; margin-top: 20px; text-wrap: pretty; }
-.area-heading h2:lang(zh) { font-weight: 600; }
-.area-short { margin-top: 15px; color: var(--muted); font-size: 1rem; }
+/* Member links */
 .area-member-list, .member-dots { display: flex; align-items: center; flex-wrap: wrap; }
 .area-member-list { gap: 10px 14px; margin-top: 24px; }
 .area-member-list a, .project-member-links a { display: inline-flex; gap: 7px; align-items: center; font-size: .85rem; color: var(--body); }
@@ -61,18 +50,7 @@
   display: grid; place-content: center; border-radius: 50%; flex-shrink: 0; width: 30px; height: 30px;
   background: var(--accent-soft); color: var(--accent); font: 600 .72rem/1 var(--sans);
 }
-.area-copy > p { color: var(--body); line-height: 1.88; font-size: 1.09rem; }
-.area-copy h3, .area-publications-head h3 { font-size: 1rem; margin: 29px 0 12px; font-weight: 620; }
-.question-list { padding-inline-start: 22px; color: var(--body); }
-.question-list li { padding-inline-start: 5px; margin-top: 9px; }
-.question-list li::marker { font: .9rem var(--mono); color: var(--accent); }
-.area-resources a { display: block; padding-block: 16px; border-block-start: 1px solid var(--line); }
-.area-resources strong { display: flex; gap: 12px; color: var(--accent); }
-.area-resources small { display: block; margin-top: 5px; font-size: .9rem; color: var(--muted); }
-.area-publications-head { display: flex; gap: 16px; align-items: baseline; }
-.area-publications-head h3 { margin-top: 0; }
-.area-publications-head span { font: .87rem var(--mono); color: var(--muted); }
-.research-empty, .empty-state { padding: 34px; border: 1px dashed var(--line); text-align: center; color: var(--muted); border-radius: var(--radius); }
+.empty-state { padding: 34px; border: 1px dashed var(--line); text-align: center; color: var(--muted); border-radius: var(--radius); }
 .empty-state { display: none; }
 
 /* Publication archive */
@@ -209,8 +187,6 @@
   .project-data-card { padding-inline: 22px; }
   .project-data-card .project-stats { grid-template-columns: repeat(2, 1fr); }
   .task-grid { grid-template-columns: repeat(3,1fr); }
-  .area-detail { gap: 32px 5%; }
-  .area-heading { position: static; }
   .publication-meta { font-size: .83rem; }
   .profile-project-grid { gap: 13px; }
   .footer-grid { gap: 28px; }
@@ -231,12 +207,9 @@
   .back-row { margin-bottom: 30px; }
   .back-row > div { gap: 10px; }
   .back-row .text-link { font-size: .83rem; gap: 4px; }
-  .area-detail, .profile-grid, .guide-hero-grid, .lab-project-grid, .profile-project-grid, .principle-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .profile-grid, .guide-hero-grid, .lab-project-grid, .profile-project-grid, .principle-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .profile-avatar { width: min(45vw,190px); justify-self: start; }
-  .topic-nav { gap: 12px 16px; }
-  .area-detail { padding-block: 50px; }
-  .area-heading { grid-row: auto; }
-  .area-copy > p, .profile-bio { font-size: 1rem; }
+  .profile-bio { font-size: 1rem; }
   .guide-hero-grid > img { width: min(46vw, 190px); margin-top: 8px; }
   .guide-hero .hero-actions { justify-content: flex-start; }
   .publication-card { display: block; padding-block: 22px; }

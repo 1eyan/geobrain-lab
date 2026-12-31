@@ -138,7 +138,7 @@ export const researchAreas: ResearchArea[] = [
     id: 'agent', index: '05',
     title: { zh: '地球物理 Agent', en: 'Geophysical Agents' },
     short: { zh: '让自然语言意图驱动可验证的科学工作流', en: 'Intent-driven, verifiable scientific workflows' },
-    description: { zh: '探索由大语言模型规划、调用专业软件并组织实验的地球物理智能体。首个公开案例把 SPECFEM 2D、3D Cartesian 与 3D Globe 的建模流程封装为 MCP 工具，支持从参数生成、网格划分、求解到可视化的自动执行和人在回路协作；后续将延伸到处理、成像、反演与解释软件生态。', en: 'We explore geophysical agents that use language models to plan experiments, call specialist software and organize evidence. The first public case exposes SPECFEM 2D, 3D Cartesian and 3D Globe workflows as MCP tools, supporting automated and human-in-the-loop execution from parameter generation and meshing to solving and visualization; future work extends this pattern to processing, imaging, inversion and interpretation.' },
+    description: { zh: '目前的工具覆盖 SPECFEM 2D、3D Cartesian 和 3D Globe，分别用于二维剖面、区域三维模型和全球尺度的地震波模拟。模拟可以自动运行，研究人员也可以逐步检查参数文件、网格和计算结果。', en: 'The tools support SPECFEM 2D, 3D Cartesian and 3D Globe for simulations on two-dimensional sections, regional models and the whole Earth. Researchers can run the workflow automatically or inspect parameter files, meshes and simulation outputs at each stage.' },
     methods: [
       { zh: '模型上下文协议（MCP）工具链', en: 'Model Context Protocol (MCP) toolchains' },
       { zh: '地震建模任务规划与执行', en: 'Seismic-modeling planning and execution' },
