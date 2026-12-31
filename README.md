@@ -39,7 +39,7 @@ port if 4321 is busy. Run `npm run dev:live -- --no-open` to skip opening
 a tab, or `npm run dev` for Astro's standard toolbar. Local edits stay local
 until a push to `demo`.
 
-The site follows the system theme until a user picks light or dark.
+The site defaults to dark mode and remembers the visitor's choice across pages and languages.
 Switching languages preserves the current page, filters and section.
 People defaults to Spotlight, with a compact list as an alternative.
 Spotlight rotates every 2 seconds. Manual selection pauses rotation.
