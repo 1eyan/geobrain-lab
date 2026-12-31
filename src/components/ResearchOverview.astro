@@ -113,16 +113,28 @@ const play=lang==='zh'?'播放星图动画':'Play animation';
     new ResizeObserver(schedule).observe(document.body);
     highlight();
 
-    // Never allocate graphics contexts for sections the visitor hasn't reached.
-    const observer=new IntersectionObserver(entries=>{
+    // Prepare the robot early, without drawing offscreen frames.
+    const mounted=new WeakSet<HTMLCanvasElement>();
+    function start(canvas:HTMLCanvasElement){
+      if(mounted.has(canvas)) return;
+      mounted.add(canvas);
+      mountField(canvas,canvas.dataset.field as TopicId);
+    }
+    const observe=(rootMargin:string)=>new IntersectionObserver((entries,observer)=>{
       for(const entry of entries){
         if(!entry.isIntersecting) continue;
-        const canvas=entry.target as HTMLCanvasElement;
-        observer.unobserve(canvas);
-        mountField(canvas,canvas.dataset.field as TopicId);
+        observer.unobserve(entry.target);
+        start(entry.target as HTMLCanvasElement);
       }
-    },{rootMargin:'200px'});
-    document.querySelectorAll('canvas[data-field]').forEach(el=>observer.observe(el));
+    },{rootMargin});
+    const fields=observe('200px');
+    document.querySelectorAll<HTMLCanvasElement>('canvas[data-field]').forEach(canvas=>{
+      if(canvas.dataset.field!=='agent') return fields.observe(canvas);
+      if(location.hash==='#agent') return start(canvas);
+      observe('0px 0px 850px').observe(canvas);
+      document.querySelectorAll('a[href="#agent"]').forEach(link=>
+        link.addEventListener('click',()=>start(canvas),{once:true}));
+    });
   }
 </script>
 

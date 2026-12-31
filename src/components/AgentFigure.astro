@@ -1,0 +1,99 @@
+---
+import type { Lang } from '../data/site';
+
+interface Props { lang: Lang }
+const zh = Astro.props.lang === 'zh';
+---
+<div class="agent-figure" data-agent-figure>
+  <button type="button" class="robot" disabled aria-expanded="false" aria-controls="agent-note"
+    aria-label={zh ? '和地球物理 Agent 打招呼' : 'Say hello to the geophysical agent'}>
+    <canvas data-field="agent" aria-hidden="true"></canvas>
+    <span class="hint" aria-hidden="true"><i></i><i></i><i></i></span>
+  </button>
+  <div id="agent-note" class="note" hidden>
+    <span>{zh ? <>嗨！我用 SPECFEM <span class="phrase">模拟地震波。</span></> : 'Hi! I simulate seismic waves with SPECFEM.'}</span>
+    <button type="button" class="methods">
+      {zh ? '查看研究方法' : 'How it works'} <span aria-hidden="true">↘</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  const figure=document.querySelector<HTMLElement>('[data-agent-figure]')!;
+  const robot=figure.querySelector<HTMLButtonElement>('.robot')!;
+  const note=figure.querySelector<HTMLElement>('.note')!;
+  const methods=document.querySelector<HTMLDetailsElement>('#details-agent details')!;
+  function showNote(open:boolean){
+    note.hidden=!open;
+    robot.setAttribute('aria-expanded',String(open));
+  }
+  robot.disabled=false;
+  robot.addEventListener('click',()=>showNote(!!note.hidden));
+  note.querySelector('button')!.addEventListener('click',()=>{
+    showNote(false);
+    methods.open=true;
+    methods.querySelector('summary')!.focus({preventScroll:true});
+    methods.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  });
+  figure.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && !note.hidden){
+      showNote(false);
+      robot.focus({preventScroll:true});
+    }
+  });
+  figure.addEventListener('focusout',e=>{
+    if(e.relatedTarget instanceof Node && !figure.contains(e.relatedTarget)) showNote(false);
+  });
+  document.addEventListener('click',e=>{
+    if(!note.hidden && e.target instanceof Node && !figure.contains(e.target)) showNote(false);
+  });
+</script>
+
+<style>
+  .agent-figure { position:relative; width:100%; min-width:0; }
+  .robot { position:relative; display:block; width:100%; padding:0; border-radius:20px; }
+  canvas { display:block; width:100%; aspect-ratio:1.5; height:auto; }
+  canvas:not([data-live]) { background:center / contain no-repeat url('/research/agent.webp'); }
+  :global([data-theme="dark"]) canvas:not([data-live]) { background-image:url('/research/agent-dark.webp'); }
+  .hint,.note {
+    position:absolute; z-index:1; right:74%; color:var(--ink);
+    border:1px solid var(--line); border-radius:16px 16px 3px 16px;
+    background:var(--surface); box-shadow:var(--shadow);
+  }
+  .hint { top:17%; display:flex; align-items:center; gap:4px; padding:10px 12px; color:var(--accent); }
+  .hint i { width:4px; height:4px; background:currentColor; border-radius:50%; }
+  .robot:is(:hover,:focus-visible) .hint { border-color:var(--accent); }
+  .robot:disabled { opacity:1; cursor:default; }
+  .robot:disabled .hint,.robot[aria-expanded="true"] .hint { display:none; }
+  .phrase { white-space:nowrap; }
+  .note {
+    bottom:72%; width:min(184px,50%); padding:12px 15px; text-align:start;
+    font-size:.9rem; line-height:1.5; text-wrap:pretty;
+  }
+  .methods { display:block; color:var(--accent); text-align:start; font-size:.85rem; font-weight:600; padding:6px 0 0; }
+  .methods:hover { text-decoration:underline; text-underline-offset:.22em; }
+  @media(prefers-reduced-motion:no-preference) {
+    .note:not([hidden]) { transform-origin:bottom right; animation:reply .2s ease-out; }
+    .robot:is(:hover,:focus-visible) i { animation:dot .6s ease-in-out 2; }
+    .hint i:nth-child(2) { animation-delay:.09s; }
+    .hint i:nth-child(3) { animation-delay:.18s; }
+  }
+  @keyframes dot { 50% { transform:translateY(-3px); } }
+  @keyframes reply { from { opacity:0; transform:translate(4px,4px) scale(.95); } }
+  @media(max-width:1150px) {
+    .note { font-size:.84rem; padding:9px 12px; }
+  }
+  @media(min-width:601px) and (max-width:1050px) {
+    .note { right:70%; bottom:73%; width:min(147px,47%); }
+    .methods { font-size:.8rem; }
+  }
+  @media(max-width:600px) {
+    .agent-figure { max-width:360px; justify-self:center; }
+    .note {
+      position:relative; width:fit-content; max-width:100%; margin:0 auto 10px;
+      bottom:auto; right:auto; border-radius:3px 16px 16px 16px;
+    }
+    .note:not([hidden]) { transform-origin:top left; }
+    .methods { font-size:.88rem; }
+  }
+</style>

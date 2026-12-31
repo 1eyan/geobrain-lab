@@ -1,5 +1,6 @@
 ---
 import PublicationCard from './PublicationCard.astro';
+import AgentFigure from './AgentFigure.astro';
 import { memberMark, pathFor } from '../lib/i18n';
 import { getMember, localize, type ResearchArea, type Lang } from '../data/site';
 import type { PublicationEntry } from '../lib/content';
@@ -24,7 +25,8 @@ const areaMembers = area.members.map(getMember).filter(Boolean);
       <h2>{localize(area.title,lang)}</h2>
       <p class="caption">{captions[area.id]}</p>
     </div>
-    <canvas data-field={area.id} aria-hidden="true"></canvas>
+    {area.id === 'agent' ? <AgentFigure lang={lang} /> :
+      <canvas data-field={area.id} aria-hidden="true"></canvas>}
   </div>
   <div class="rows" id={`details-${area.id}`}>
     <details>
